@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Livre de Recettes — Carnet de Pâtisserie</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wood-dark: #231914;
+            --cover-cloth: #4a2c24;
+            --cover-trim: #b58d52;
+            --paper-base: #fbf7ef;
+            --paper-shadow: #ede3d2;
+            --ink-main: #29201c;
+            --ink-soft: #665449;
+            --accent-berry: #a83f39;
+            --accent-gold: #9e7640;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Pro', Georgia, serif;
+            background-color: var(--wood-dark);
+            background-image: 
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 14px),
+                radial-gradient(ellipse at center, #3b2a21 0%, #1d1410 100%);
+            color: var(--ink-main);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: auto;
+            padding: 12px;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .font-hand {
+            font-family: 'Caveat', cursive;
+        }
+
+        /* Couverture rigide qui dépasse tout autour des pages */
+        .hardcover-frame {
+            background: linear-gradient(145deg, #543229 0%, #3b211b 55%, #2b1713 100%);
+            padding: 14px 18px 16px 18px;
+            border-radius: 14px;
+            box-shadow: 
+                0 28px 60px rgba(0, 0, 0, 0.72),
+                0 6px 16px rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.14);
+            border: 1px solid #6b4338;
+            position: relative;
+            width: 100%;
+            max-width: 1260px;
+            min-width: 820px;
+        }
+
+        /* Grille stricte 2 colonnes égales pour les deux pages */
+        .spread-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+            min-height: 700px;
+            perspective: 2400px;
+        }
+
+        /* Tranches de papier empilées sur les côtés gauche et droit */
+        .paper-stack-left {
+            background: repeating-linear-gradient(
+                to right,
+                #dfd3c0 0px,
+                #f7f1e6 2px,
+                #e3d7c3 4px
+            );
+            padding-left: 10px;
+            border-radius: 10px 2px 2px 10px;
+            box-shadow: -3px 4px 10px rgba(0,0,0,0.35);
+            display: flex;
+            min-height: 700px;
+        }
+
+        .paper-stack-right {
+            background: repeating-linear-gradient(
+                to left,
+                #dfd3c0 0px,
+                #f7f1e6 2px,
+                #e3d7c3 4px
+            );
+            padding-right: 10px;
+            border-radius: 2px 10px 10px 2px;
+            box-shadow: 3px 4px 10px rgba(0,0,0,0.35);
+            display: flex;
+            min-height: 700px;
+        }
+
+        /* Texture papier grain fin */
+        .book-page {
+            background-color: var(--paper-base);
+            background-image: 
+                radial-gradient(rgba(158, 118, 64, 0.07) 1px, transparent 0);
+            background-size: 20px 20px;
+            width: 100%;
+            height: 700px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Ombres de reliure au centre du livre */
+        .page-left {
+            border-radius: 8px 0 0 8px;
+            box-shadow: 
+                inset -24px 0 34px -16px rgba(35, 25, 20, 0.28),
+                inset -2px 0 4px rgba(35, 25, 20, 0.15);
+            border-right: 1px solid rgba(102, 84, 73, 0.25);
+        }
+
+        .page-right {
+            border-radius: 0 8px 8px 0;
+            box-shadow: 
+                inset 24px 0 34px -16px rgba(35, 25, 20, 0.28),
+                inset 2px 0 4px rgba(35, 25, 20, 0.15);
+        }
+
+        /* Effet photo collée / imprimée dans le livre */
+        .cookbook-photo-card {
+            background: #ffffff;
+            padding: 6px 6px 8px 6px;
+            border: 1px solid #e4d8c5;
+            box-shadow: 0 3px 10px rgba(41, 32, 28, 0.14);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .cookbook-photo-card:hover {
+            transform: scale(1.01);
+            box-shadow: 0 8px 20px rgba(41, 32, 28, 0.22);
+        }
+
+        /* Ruban marque-page rouge qui dépasse en haut */
+        .bookmark-ribbon {
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 36px;
+            background: linear-gradient(to right, #8f2d27, #b53d36, #8f2d27);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            z-index: 30;
+            cursor: pointer;
+            transition: height 0.2s ease;
+        }
+        .bookmark-ribbon:hover {
+            height: 44px;
+        }
+
+        /* Coins de pages tournables au survol */
+        .corner-turn-left, .corner-turn-right {
+            position: absolute;
+            bottom: 0;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.25s ease;
+        }
+        .corner-turn-left {
+            left: 0;
+            background: linear-gradient(45deg, #e6d8c3 45%, rgba(251,247,239,0) 52%);
+            border-top-right-radius: 10px;
+        }
+        .corner-turn-right {
+            right: 0;
+            background: linear-gradient(315deg, #e6d8c3 45%, rgba(251,247,239,0) 52%);
+            border-top-left-radius: 10px;
+        }
+        .corner-turn-left:hover, .corner-turn-right:hover {
+            width: 56px;
+            height: 56px;
+        }
+
+        /* Animation de page qui tourne */
+        .turn-next {
+            animation: pageTurnNext 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .turn-prev {
+            animation: pageTurnPrev 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes pageTurnNext {
+            0% { opacity: 0.45; transform: rotateY(-5deg) scale(0.99); }
+            100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+        }
+        @keyframes pageTurnPrev {
+            0% { opacity: 0.45; transform: rotateY(5deg) scale(0.99); }
+            100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+        }
+
+        .toc-dots {
+            flex: 1;
+            border-bottom: 1.5px dotted #b5a38e;
+            margin: 0 8px 5px 8px;
+        }
+
+        .page-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .page-scroll::-webkit-scrollbar-thumb {
+            background: rgba(158, 118, 64, 0.35);
+            border-radius: 99px;
+        }
+
+        .ing-check:checked + span {
+            text-decoration: line-through;
+            color: #9c8b7e;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ÉCRAN CODE PIN (OPTIONNEL, DÉSACTIVÉ PAR DÉFAUT) -->
+    <div id="lockOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="w-full max-w-xs rounded-2xl bg-[#fbf7ef] border-2 border-[#9e7640] p-6 text-center shadow-2xl">
+            <p class="font-hand text-2xl text-[#9e7640]">Carnet personnel</p>
+            <h2 class="font-display text-2xl font-bold text-[#29201c]">Code d'ouverture</h2>
+            <p class="text-xs text-[#665449] mt-1">Code par défaut : 1234</p>
+            <div id="pinDots" class="flex justify-center gap-3 my-4">
+                <span class="w-3 h-3 rounded-full border border-[#9e7640]"></span>
+                <span class="w-3 h-3 rounded-full border border-[#9e7640]"></span>
+                <span class="w-3 h-3 rounded-full border border-[#9e7640]"></span>
+                <span class="w-3 h-3 rounded-full border border-[#9e7640]"></span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 max-w-[210px] mx-auto">
+                <button onclick="enterPinDigit('1')" class="h-10 rounded-lg bg-[#efe5d5] hover:bg-[#e3d3ba] font-display font-bold">1</button>
+                <button onclick="enterPinDigit('2')" class="h-10 rounded-lg bg-[#efe5d5] hover:bg-[#e3d3ba] font-display font-bold">2</button>
+                <button onclick="enterPinDigit('3')" class="h-10 rounded-lg bg-[#efe5d5] hover:bg-[#e3d3ba] font-display font-bold">3</button>
+                <button onclick="enterPinDigit('4')" class="h-10 rounded-lg bg-[#efe5d5] hover:bg-[#e3d3ba] font-display font-bold">4</button>
+                <button onclick="enterPinDigit('5')" class="h-10 rounded-lg bg-[#efe5d5] hover:bg-[#e3d3ba] font-display font-bold">5</button>
+                <button onclick="enterPinDigit('6')" class="h-10 rounded-lg bg-[#efe5d5] hover:bg-[#e3d3ba] font-display font-bold">6</button>
+                <button onclick="enterPinDigit('7')" class="h-10 rounded-lg bg-[#efe5d5] hover:bg-[#e3d3ba] font-display font-bold">7</button>
+                <button onclick="enterPinDigit('8')" class="h-10 rounded-lg bg-[#efe5d5] hover:bg-[#e3d3ba] font-display font-bold">8</button>
+                <button onclick="enterPinDigit('9')" class="h-10 rounded-lg bg-[#efe5d5] hover:bg-[#e3d3ba] font-display font-bold">9</button>
+                <button onclick="resetPinEntry()" class="h-10 rounded-lg text-xs text-[#665449]">Effacer</button>
+                <button onclick="enterPinDigit('0')" class="h-10 rounded-lg bg-[#efe5d5] hover:bg-[#e3d3ba] font-display font-bold">0</button>
+                <button onclick="disablePinLock()" class="h-10 rounded-lg text-[11px] text-[#a83f39]">Libre</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ONGLETS MARQUE-PAGES AU-DESSUS DU LIVRE -->
+    <div class="w-full max-w-[1260px] min-w-[820px] flex items-end justify-between px-4 mb-1">
+        <div class="flex items-end gap-1.5">
+            <button onclick="goToSpread(0)" class="px-3.5 py-1.5 rounded-t-lg text-xs font-semibold tracking-wide transition cursor-pointer bg-[#fbf7ef] text-[#29201c] shadow">
+                Sommaire
+            </button>
+            <button onclick="openRecipe('flan-framboise')" class="px-3.5 py-1.5 rounded-t-lg text-xs font-semibold tracking-wide transition cursor-pointer bg-[#a83f39] text-[#fbf7ef] hover:brightness-110 shadow">
+                1. Flan Framboise
+            </button>
+            <button onclick="openRecipe('tarte-amandine-poires')" class="px-3.5 py-1.5 rounded-t-lg text-xs font-semibold tracking-wide transition cursor-pointer bg-[#9e7640] text-[#fbf7ef] hover:brightness-110 shadow">
+                2. Tarte Amandine Poires
+            </button>
+            <button onclick="goToAddSpread()" class="px-3.5 py-1.5 rounded-t-lg text-xs font-semibold tracking-wide transition cursor-pointer bg-[#5c7457] text-[#fbf7ef] hover:brightness-110 shadow">
+                + Nouvelle page
+            </button>
+        </div>
+
+        <div class="flex items-center gap-2 pb-1">
+            <span id="spreadLabel" class="font-hand text-lg text-[#e6d7c3] mr-2">Pages 0 – 1 • Sommaire</span>
+            <button onclick="toggleToolsModal()" class="px-2.5 py-1 rounded bg-black/35 hover:bg-black/55 text-[#dfd2c0] text-[11px] border border-white/10 transition cursor-pointer">
+                Sauvegarde & PIN
+            </button>
+        </div>
+    </div>
+
+    <!-- LE LIVRE OUVERT (COUVERTURE RIGIDE + 2 PAGES CÔTE À CÔTE) -->
+    <div class="hardcover-frame" id="bookFrame">
+        <div onclick="goToSpread(0)" class="bookmark-ribbon" title="Retour rapide au Sommaire"></div>
+        <div id="spreadContainer" class="spread-wrapper"></div>
+    </div>
+
+    <!-- FLÈCHES DISCRÈTES SOUS LE LIVRE -->
+    <div class="w-full max-w-[1260px] min-w-[820px] flex items-center justify-between px-4 mt-2.5 text-xs text-[#d6c7b4]">
+        <button id="btnPrev" onclick="prevSpread()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/30 hover:bg-black/50 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer">
+            <span>← Tourner page précédente</span>
+        </button>
+        <span class="font-hand text-base text-[#bfa992]">Clique sur un coin de page ou utilise les flèches ← → pour feuilleter</span>
+        <button id="btnNext" onclick="nextSpread()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/30 hover:bg-black/50 disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer">
+            <span>Tourner page suivante →</span>
+        </button>
+    </div>
+
+    <!-- VISIONNEUSE ZOOM PHOTO (LIGHTBOX PLEIN ÉCRAN) -->
+    <div id="photoLightbox" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 cursor-zoom-out">
+        <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full bg-[#fbf7ef] p-3 rounded-xl shadow-2xl border-2 border-[#b58d52]">
+            <button onclick="closeLightbox()" class="absolute -top-3.5 -right-3.5 w-8 h-8 rounded-full bg-[#a83f39] text-white font-bold shadow-lg flex items-center justify-center cursor-pointer">✕</button>
+            <img id="lightboxImg" src="" alt="Agrandissement" class="w-full max-h-[80vh] object-contain rounded-lg bg-[#f3eadb]">
+            <p id="lightboxCaption" class="font-hand text-2xl text-center text-[#29201c] mt-2"></p>
+        </div>
+    </div>
+
+    <!-- MODALE SAUVEGARDE / PIN -->
+    <div id="toolsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[#fbf7ef] border-2 border-[#9e7640] p-6 text-[#29201c] shadow-2xl">
+            <div class="flex items-center justify-between border-b border-[#e3d7c3] pb-2.5">
+                <h3 class="font-display text-xl font-bold">Sauvegarde & Confidentialité</h3>
+                <button onclick="toggleToolsModal()" class="text-[#665449] hover:text-black cursor-pointer">✕</button>
+            </div>
+            <div class="mt-4 space-y-4 text-sm">
+                <div class="p-3 rounded-xl bg-[#f3eadb] border border-[#e3d7c3]">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold">Verrouiller par code PIN</span>
+                        <input type="checkbox" id="pinCheckbox" onchange="togglePinState()" class="w-4 h-4 accent-[#5c7457]">
+                    </div>
+                    <div class="mt-2 flex gap-2">
+                        <input type="text" id="pinField" maxlength="4" placeholder="Nouveau code (4 chiffres)" class="flex-1 px-2.5 py-1 rounded border border-[#d4c4ac] bg-white text-xs">
+                        <button onclick="updatePinCode()" class="px-3 py-1 rounded bg-[#4a2c24] text-[#fbf7ef] text-xs cursor-pointer">Enregistrer</button>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-[#f3eadb] border border-[#e3d7c3] space-y-2">
+                    <p class="font-semibold">Sauvegarder tout le livre (recettes + photos)</p>
+                    <div class="flex gap-2">
+                        <button onclick="downloadBookBackup()" class="flex-1 py-1.5 px-3 rounded bg-[#5c7457] text-white text-xs font-medium cursor-pointer">Exporter (.json)</button>
+                        <label class="flex-1 py-1.5 px-3 rounded bg-[#9e7640] text-white text-xs font-medium text-center cursor-pointer">
+                            Importer (.json)
+                            <input type="file" accept=".json" onchange="uploadBookBackup(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DISCRET -->
+    <div id="toastMsg" class="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-[#29201c] text-[#fbf7ef] border border-[#b58d52] text-xs shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <script>
+        // =========================================================================
+        // 1. VISUELS HAUTE RÉSOLUTION & PLANCHES INGRÉDIENTS (SVG EMBARQUÉS + PHOTOS)
+        // =========================================================================
+        const REALISTIC_FLAN_PHOTO_URL = "https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=1000&q=85";
+        const REALISTIC_PEAR_TART_URL = "https://images.unsplash.com/photo-1519915028121-7d3463d20b13?auto=format&fit=crop&w=1000&q=85";
+
+        const DEFAULT_FLAN_HERO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440">
+                <defs>
+                    <radialGradient id="tableGrad" cx="50%" cy="45%" r="75%">
+                        <stop offset="0%" stop-color="#e8d6be"/>
+                        <stop offset="100%" stop-color="#bfa382"/>
+                    </radialGradient>
+                    <radialGradient id="flanTopGrad" cx="45%" cy="40%" r="60%">
+                        <stop offset="0%" stop-color="#f6cf73"/>
+                        <stop offset="60%" stop-color="#de9b3c"/>
+                        <stop offset="100%" stop-color="#9e4d16"/>
+                    </radialGradient>
+                    <linearGradient id="custardCut" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#fae18c"/>
+                        <stop offset="55%" stop-color="#efc364"/>
+                        <stop offset="100%" stop-color="#dca646"/>
+                    </linearGradient>
+                    <linearGradient id="pastryCrust" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#b87b3b"/>
+                        <stop offset="50%" stop-color="#d49852"/>
+                        <stop offset="100%" stop-color="#8a521e"/>
+                    </linearGradient>
+                </defs>
+                <rect width="900" height="440" fill="url(#tableGrad)"/>
+                <ellipse cx="450" cy="310" rx="310" ry="82" fill="#faf6ef" stroke="#dfd4c3" stroke-width="3"/>
+                <g transform="translate(0, -10)">
+                    <path d="M250 155 L272 155 L272 308 L250 305 Z" fill="url(#pastryCrust)"/>
+                    <path d="M250 296 L645 316 L645 328 L250 308 Z" fill="url(#pastryCrust)"/>
+                    <path d="M272 285 L645 305 L645 316 L272 296 Z" fill="#9c1f31"/>
+                    <path d="M272 155 L645 205 L645 305 L272 285 Z" fill="url(#custardCut)"/>
+                    <path d="M250 155 L465 105 L645 205 L272 155 Z" fill="url(#flanTopGrad)"/>
+                    <ellipse cx="435" cy="144" rx="48" ry="13" fill="#7a340b" opacity="0.58"/>
+                    <ellipse cx="515" cy="164" rx="36" ry="10" fill="#6b2b07" opacity="0.62"/>
+                    <ellipse cx="360" cy="150" rx="30" ry="8" fill="#8f4214" opacity="0.48"/>
+                </g>
+            </svg>
+        `);
+
+        const DEFAULT_PEAR_TART_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440">
+                <rect width="900" height="440" fill="#e6d3b8"/>
+                <ellipse cx="450" cy="245" rx="250" ry="135" fill="#faf6ef" stroke="#d8ccb8" stroke-width="4"/>
+                <ellipse cx="450" cy="240" rx="205" ry="108" fill="#c98b44" stroke="#a66b28" stroke-width="6"/>
+                <ellipse cx="450" cy="240" rx="185" ry="95" fill="#f2d58a"/>
+                <!-- Demi-poires disposées en rosace -->
+                <ellipse cx="375" cy="210" rx="45" ry="22" fill="#fcf5df" stroke="#d4af6a" stroke-width="2" transform="rotate(-25 375 210)"/>
+                <ellipse cx="525" cy="210" rx="45" ry="22" fill="#fcf5df" stroke="#d4af6a" stroke-width="2" transform="rotate(25 525 210)"/>
+                <ellipse cx="375" cy="272" rx="45" ry="22" fill="#fcf5df" stroke="#d4af6a" stroke-width="2" transform="rotate(25 375 272)"/>
+                <ellipse cx="525" cy="272" rx="45" ry="22" fill="#fcf5df" stroke="#d4af6a" stroke-width="2" transform="rotate(-25 525 272)"/>
+                <ellipse cx="450" cy="192" rx="42" ry="20" fill="#fcf5df" stroke="#d4af6a" stroke-width="2"/>
+                <ellipse cx="450" cy="286" rx="42" ry="20" fill="#fcf5df" stroke="#d4af6a" stroke-width="2"/>
+            </svg>
+        `);
+
+        // Planche visuelle 1 : Pâte Sablée
+        const BOARD_PATE_SABLEE_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520">
+                <defs>
+                    <linearGradient id="wood1" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ead9c1"/>
+                        <stop offset="50%" stop-color="#e1ccb0"/>
+                        <stop offset="100%" stop-color="#d6be9e"/>
+                    </linearGradient>
+                    <filter id="bowlSh" x="-15%" y="-15%" width="130%" height="135%">
+                        <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#3a2818" flood-opacity="0.22"/>
+                    </filter>
+                </defs>
+                <rect width="960" height="520" fill="url(#wood1)"/>
+                <line x1="0" y1="130" x2="960" y2="130" stroke="#cbb18f" stroke-width="1" opacity="0.45"/>
+                <line x1="0" y1="275" x2="960" y2="275" stroke="#cbb18f" stroke-width="1" opacity="0.45"/>
+                <line x1="0" y1="410" x2="960" y2="410" stroke="#cbb18f" stroke-width="1" opacity="0.45"/>
+
+                <text x="480" y="54" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#6b4423" text-anchor="middle" letter-spacing="3">PÂTE SABLÉE</text>
+                <line x1="360" y1="68" x2="600" y2="68" stroke="#9e7640" stroke-width="1.5" opacity="0.6"/>
+
+                <!-- Centre : Disque de pâte sablée -->
+                <g filter="url(#bowlSh)">
+                    <rect x="365" y="255" width="230" height="215" rx="4" fill="#faf6ee" transform="rotate(-1.5 480 362)"/>
+                    <circle cx="480" cy="362" r="84" fill="#edd49b" stroke="#d8b979" stroke-width="3"/>
+                </g>
+
+                <!-- Haut Centre : Beurre -->
+                <g filter="url(#bowlSh)">
+                    <rect x="422" y="135" width="116" height="72" rx="4" fill="#fcf9f2"/>
+                    <rect x="435" y="145" width="28" height="24" rx="3" fill="#fae596" stroke="#e5c86b"/>
+                    <rect x="468" y="143" width="28" height="24" rx="3" fill="#f7de83" stroke="#e5c86b"/>
+                    <rect x="500" y="148" width="26" height="24" rx="3" fill="#fae596" stroke="#e5c86b"/>
+                    <rect x="448" y="172" width="28" height="24" rx="3" fill="#f7de83" stroke="#e5c86b"/>
+                    <rect x="482" y="174" width="28" height="24" rx="3" fill="#fae596" stroke="#e5c86b"/>
+                </g>
+                <text x="480" y="116" font-family="sans-serif" font-size="20" font-weight="bold" fill="#29201c" text-anchor="middle">150 g • Beurre</text>
+
+                <!-- Haut Gauche : Farine -->
+                <g filter="url(#bowlSh)">
+                    <circle cx="290" cy="185" r="56" fill="#f4efe6" stroke="#cfc3b0" stroke-width="4"/>
+                    <circle cx="290" cy="185" r="46" fill="#fcfaf5"/>
+                </g>
+                <text x="215" y="180" font-family="sans-serif" font-size="20" font-weight="bold" fill="#29201c" text-anchor="end">220 g • Farine</text>
+                <text x="215" y="204" font-family="sans-serif" font-size="17" fill="#57463a" text-anchor="end">de blé T55</text>
+
+                <!-- Bas Gauche : 1 œuf entier -->
+                <g filter="url(#bowlSh)">
+                    <circle cx="285" cy="355" r="44" fill="#f4efe6" stroke="#cfc3b0" stroke-width="4"/>
+                    <ellipse cx="285" cy="355" rx="22" ry="28" fill="#d98c54" transform="rotate(-18 285 355)"/>
+                </g>
+                <text x="225" y="362" font-family="sans-serif" font-size="20" font-weight="bold" fill="#29201c" text-anchor="end">1 œuf entier</text>
+
+                <!-- Haut Droite : Sucre glace -->
+                <g filter="url(#bowlSh)">
+                    <circle cx="665" cy="165" r="44" fill="#f4efe6" stroke="#cfc3b0" stroke-width="4"/>
+                    <circle cx="665" cy="165" r="35" fill="#ffffff"/>
+                </g>
+                <text x="725" y="172" font-family="sans-serif" font-size="20" font-weight="bold" fill="#29201c" text-anchor="start">10 g • Sucre glace</text>
+
+                <!-- Milieu Droite : Eau froide -->
+                <g filter="url(#bowlSh)">
+                    <circle cx="715" cy="275" r="36" fill="#f4efe6" stroke="#cfc3b0" stroke-width="3.5"/>
+                    <circle cx="715" cy="275" r="28" fill="#d9eef5"/>
+                </g>
+                <text x="766" y="272" font-family="sans-serif" font-size="19" font-weight="bold" fill="#29201c" text-anchor="start">1 c.à.s •</text>
+                <text x="766" y="295" font-family="sans-serif" font-size="19" font-weight="bold" fill="#29201c" text-anchor="start">Eau froide</text>
+
+                <!-- Bas Droite : Sel fin + Cassonade -->
+                <g filter="url(#bowlSh)">
+                    <circle cx="735" cy="375" r="32" fill="#f4efe6" stroke="#cfc3b0" stroke-width="3.5"/>
+                    <circle cx="735" cy="375" r="23" fill="#ffffff"/>
+                </g>
+                <text x="782" y="382" font-family="sans-serif" font-size="19" font-weight="bold" fill="#29201c" text-anchor="start">1 pincée • Sel</text>
+
+                <g filter="url(#bowlSh)">
+                    <circle cx="675" cy="452" r="30" fill="#f4efe6" stroke="#cfc3b0" stroke-width="3"/>
+                    <circle cx="675" cy="452" r="22" fill="#b88446"/>
+                </g>
+                <text x="720" y="450" font-family="sans-serif" font-size="18" font-weight="bold" fill="#29201c" text-anchor="start">Cassonade</text>
+                <text x="720" y="470" font-family="sans-serif" font-size="14" fill="#57463a" text-anchor="start">(optionnel moule)</text>
+            </svg>
+        `);
+
+        // Planche visuelle 2 : Appareil à Flan
+        const BOARD_APPAREIL_FLAN_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520">
+                <defs>
+                    <linearGradient id="wood2" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ead9c1"/>
+                        <stop offset="50%" stop-color="#e1ccb0"/>
+                        <stop offset="100%" stop-color="#d6be9e"/>
+                    </linearGradient>
+                    <filter id="bowlSh2" x="-15%" y="-15%" width="130%" height="135%">
+                        <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#3a2818" flood-opacity="0.22"/>
+                    </filter>
+                </defs>
+                <rect width="960" height="520" fill="url(#wood2)"/>
+                <line x1="480" y1="95" x2="480" y2="290" stroke="#9e7640" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.5"/>
+
+                <text x="480" y="50" font-family="Georgia, serif" font-size="33" font-weight="bold" fill="#6b4423" text-anchor="middle" letter-spacing="3">APPAREIL À FLAN</text>
+                <text x="240" y="92" font-family="Georgia, serif" font-size="21" font-weight="bold" fill="#6b4423" text-anchor="middle">PRÉPARATION 1 (À chauffer)</text>
+                <text x="720" y="92" font-family="Georgia, serif" font-size="21" font-weight="bold" fill="#6b4423" text-anchor="middle">PRÉPARATION 2 (À fouetter)</text>
+
+                <g filter="url(#bowlSh2)">
+                    <circle cx="195" cy="185" r="52" fill="#e6f0f2" stroke="#b9cdd1" stroke-width="4"/>
+                    <circle cx="195" cy="185" r="42" fill="#ffffff"/>
+                </g>
+                <text x="128" y="192" font-family="sans-serif" font-size="21" font-weight="bold" fill="#29201c" text-anchor="end">1 L • Lait</text>
+
+                <g filter="url(#bowlSh2)">
+                    <circle cx="330" cy="185" r="44" fill="#f4efe6" stroke="#cfc3b0" stroke-width="4"/>
+                    <circle cx="330" cy="185" r="35" fill="#fcfcfc"/>
+                </g>
+                <text x="330" y="128" font-family="sans-serif" font-size="19" font-weight="bold" fill="#29201c" text-anchor="middle">100 g • Sucre</text>
+
+                <g filter="url(#bowlSh2)">
+                    <rect x="205" y="295" width="54" height="78" rx="4" fill="#e8d4b7" stroke="#b8986c" stroke-width="1.5" transform="rotate(-8 232 334)"/>
+                    <rect x="245" y="302" width="54" height="78" rx="4" fill="#f2e2ca" stroke="#b8986c" stroke-width="1.5" transform="rotate(6 272 341)"/>
+                </g>
+                <text x="188" y="332" font-family="sans-serif" font-size="19" font-weight="bold" fill="#29201c" text-anchor="end">2 sachets •</text>
+                <text x="188" y="356" font-family="sans-serif" font-size="19" font-weight="bold" fill="#29201c" text-anchor="end">Sucre vanillé</text>
+
+                <g filter="url(#bowlSh2)">
+                    <circle cx="480" cy="365" r="78" fill="#f4efe6" stroke="#cfc3b0" stroke-width="5"/>
+                    <circle cx="480" cy="365" r="66" fill="#f7e39c"/>
+                    <line x1="485" y1="365" x2="565" y2="445" stroke="#8c8c8c" stroke-width="6" stroke-linecap="round"/>
+                </g>
+                <text x="480" y="472" font-family="sans-serif" font-size="19" font-weight="bold" fill="#29201c" text-anchor="middle">Appareil à flan (prêt à cuire)</text>
+
+                <g filter="url(#bowlSh2)">
+                    <circle cx="625" cy="175" r="46" fill="#f4efe6" stroke="#cfc3b0" stroke-width="4"/>
+                    <ellipse cx="614" cy="175" rx="16" ry="21" fill="#d98c54" transform="rotate(-15 614 175)"/>
+                    <ellipse cx="638" cy="177" rx="16" ry="21" fill="#cf7f46" transform="rotate(15 638 177)"/>
+                </g>
+                <text x="625" y="118" font-family="sans-serif" font-size="20" font-weight="bold" fill="#29201c" text-anchor="middle">2 œufs</text>
+
+                <g filter="url(#bowlSh2)">
+                    <circle cx="770" cy="210" r="38" fill="#e6f0f2" stroke="#b9cdd1" stroke-width="4"/>
+                    <circle cx="770" cy="210" r="29" fill="#3b1e0e"/>
+                </g>
+                <text x="822" y="205" font-family="sans-serif" font-size="19" font-weight="bold" fill="#29201c" text-anchor="start">20 cl •</text>
+                <text x="822" y="228" font-family="sans-serif" font-size="19" font-weight="bold" fill="#29201c" text-anchor="start">Arôme vanille</text>
+
+                <g filter="url(#bowlSh2)">
+                    <circle cx="715" cy="340" r="46" fill="#f4efe6" stroke="#cfc3b0" stroke-width="4"/>
+                    <circle cx="715" cy="340" r="36" fill="#ffffff"/>
+                </g>
+                <text x="776" y="346" font-family="sans-serif" font-size="20" font-weight="bold" fill="#29201c" text-anchor="start">100 g • Maïzena</text>
+            </svg>
+        `);
+
+        // Planche visuelle 3 : Crème Amandine / Noisette & Poires
+        const BOARD_AMANDINE_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520">
+                <rect width="960" height="520" fill="#e4d0b5"/>
+                <text x="480" y="50" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#6b4423" text-anchor="middle" letter-spacing="2">APPAREIL AMANDINE / NOISETTE &amp; POIRES</text>
+
+                <!-- Poudre d'amande ou noisette -->
+                <circle cx="255" cy="175" r="52" fill="#f4efe6" stroke="#cfc3b0" stroke-width="4"/>
+                <circle cx="255" cy="175" r="42" fill="#e6c896"/>
+                <text x="188" y="168" font-family="sans-serif" font-size="18" font-weight="bold" fill="#29201c" text-anchor="end">100 g • Poudre</text>
+                <text x="188" y="191" font-family="sans-serif" font-size="16" fill="#57463a" text-anchor="end">amande ou noisette</text>
+
+                <!-- Crème liquide 20 cl -->
+                <circle cx="255" cy="310" r="46" fill="#e6f0f2" stroke="#b9cdd1" stroke-width="4"/>
+                <circle cx="255" cy="310" r="36" fill="#fffdf7"/>
+                <text x="192" y="308" font-family="sans-serif" font-size="18" font-weight="bold" fill="#29201c" text-anchor="end">20 cl • Crème</text>
+                <text x="192" y="330" font-family="sans-serif" font-size="16" fill="#57463a" text-anchor="end">liquide (18% ou 30%)</text>
+
+                <!-- Maïzena 20 g -->
+                <circle cx="285" cy="435" r="38" fill="#f4efe6" stroke="#cfc3b0" stroke-width="4"/>
+                <circle cx="285" cy="435" r="29" fill="#ffffff"/>
+                <text x="230" y="440" font-family="sans-serif" font-size="18" font-weight="bold" fill="#29201c" text-anchor="end">20 g • Maïzena</text>
+
+                <!-- Centre : Bol appareil -->
+                <circle cx="480" cy="265" r="80" fill="#f4efe6" stroke="#cfc3b0" stroke-width="5"/>
+                <circle cx="480" cy="265" r="66" fill="#efd295"/>
+                <text x="480" y="375" font-family="sans-serif" font-size="18" font-weight="bold" fill="#29201c" text-anchor="middle">Appareil Amandine / Noisette</text>
+
+                <!-- Sucre 60 g + 2 sachets vanillé -->
+                <circle cx="695" cy="165" r="42" fill="#f4efe6" stroke="#cfc3b0" stroke-width="4"/>
+                <circle cx="695" cy="165" r="33" fill="#ffffff"/>
+                <text x="752" y="160" font-family="sans-serif" font-size="18" font-weight="bold" fill="#29201c" text-anchor="start">60 g • Sucre</text>
+                <text x="752" y="182" font-family="sans-serif" font-size="15" fill="#57463a" text-anchor="start">+ 2 sachets vanillé</text>
+
+                <!-- 2 Oeufs + Arôme vanille -->
+                <circle cx="715" cy="295" r="44" fill="#f4efe6" stroke="#cfc3b0" stroke-width="4"/>
+                <ellipse cx="705" cy="295" rx="15" ry="20" fill="#d98c54"/>
+                <ellipse cx="727" cy="297" rx="15" ry="20" fill="#cf7f46"/>
+                <text x="774" y="292" font-family="sans-serif" font-size="18" font-weight="bold" fill="#29201c" text-anchor="start">2 œufs entiers</text>
+                <text x="774" y="314" font-family="sans-serif" font-size="15" fill="#57463a" text-anchor="start">+ Arôme vanille</text>
+
+                <!-- Poires en conserve -->
+                <circle cx="675" cy="425" r="40" fill="#f4efe6" stroke="#cfc3b0" stroke-width="4"/>
+                <ellipse cx="675" cy="425" rx="18" ry="24" fill="#d4c66a"/>
+                <text x="730" y="422" font-family="sans-serif" font-size="18" font-weight="bold" fill="#29201c" text-anchor="start">Poires conserve</text>
+                <text x="730" y="443" font-family="sans-serif" font-size="15" fill="#57463a" text-anchor="start">(bien égouttées)</text>
+            </svg>
+        `);
+
+        const INITIAL_BOOK_DATA = [
+            {
+                id: 'flan-framboise',
+                title: 'Flan Pâtissier à la Framboise',
+                subtitle: 'Pâte sablée croustillante, confiture de framboise zestée & appareil vanille',
+                category: 'Flans & Tartes',
+                baseDiameter: 22,
+                moldHeight: '6 cm',
+                bakeInfo: '15 min à blanc + 35-40 min à 180 °C',
+                status: 'Validée',
+                heroPhoto: REALISTIC_FLAN_PHOTO_URL,
+                heroFallback: DEFAULT_FLAN_HERO_SVG,
+                heroCaption: 'Flan pâtissier doré à la vanille & framboise — Moule 22 × 6 cm',
+                ingredientPhotos: [
+                    {
+                        id: 'photo-pate',
+                        tabLabel: '1. Pâte sablée',
+                        src: BOARD_PATE_SABLEE_SVG,
+                        caption: 'Planche 1 : Pâte Sablée (220g farine, 150g beurre, 10g sucre glace, 1 œuf...)'
+                    },
+                    {
+                        id: 'photo-flan',
+                        tabLabel: '2. Appareil à flan',
+                        src: BOARD_APPAREIL_FLAN_SVG,
+                        caption: 'Planche 2 : Appareil à Flan (Préparation 1 à chauffer & Préparation 2 à fouetter)'
+                    }
+                ],
+                ingredientSections: [
+                    {
+                        name: 'Pâte Sablée (Souple & Croustillante)',
+                        items: [
+                            { qty: 220, unit: 'g', label: 'Farine de blé T55' },
+                            { qty: 150, unit: 'g', label: 'Beurre (ou 100 g version allégée)' },
+                            { qty: 10, unit: 'g', label: 'Sucre glace' },
+                            { qty: 1, unit: '', label: 'Œuf entier' },
+                            { qty: 1, unit: 'c.à.s', label: 'Eau froide' },
+                            { qty: 1, unit: 'pincée', label: 'Sel fin' },
+                            { qty: 20, unit: 'g', label: 'Cassonade (sur plan de travail / moule)' }
+                        ]
+                    },
+                    {
+                        name: 'Appareil à Flan — Préparation 1 (À chauffer)',
+                        items: [
+                            { qty: 1, unit: 'L', label: 'Lait' },
+                            { qty: 100, unit: 'g', label: 'Sucre' },
+                            { qty: 2, unit: 'sachets', label: 'Sucre vanillé' }
+                        ]
+                    },
+                    {
+                        name: 'Appareil à Flan — Préparation 2 (À fouetter)',
+                        items: [
+                            { qty: 2, unit: '', label: 'Œufs entiers' },
+                            { qty: 20, unit: 'cl', label: 'Arôme vanille' },
+                            { qty: 100, unit: 'g', label: 'Maïzena (fécule de maïs)' }
+                        ]
+                    },
+                    {
+                        name: 'Garniture & Barrière Anti-Humidité',
+                        items: [
+                            { qty: 120, unit: 'g', label: 'Confiture de framboise + zeste de citron' },
+                            { qty: null, unit: 'voile', label: 'Maïzena (saupoudrée à la passette)' }
+                        ]
+                    }
+                ],
+                steps: [
+                    'Sabler farine, sucre glace, sel et beurre. Lier avec 1 œuf entier et 1 c.à.s d’eau froide. Filmer et reposer 30 min au frais.',
+                    'Parsemer la cassonade sur le plan de travail, étaler la pâte puis la retourner pour incruster le sucre à l’extérieur. Foncer un moule métal/cercle (éviter le verre qui isole trop) et reposer 15 min au frais.',
+                    'Précuire impérativement le fond à blanc 12 à 15 min à 180 °C (piqué à la fourchette).',
+                    'Chauffer le lait, le sucre et le sucre vanillé. Fouetter œufs, maïzena et vanille, verser le lait chaud dessus puis épaissir sur feu doux. Laisser tiédir sous papier cuisson au contact.',
+                    'Saupoudrer un voile fin de maïzena sur le fond précuit, étaler la confiture de framboise citronnée, remettre un voile fin de maïzena puis verser l’appareil tiédi. Cuire 35-40 min à 180 °C.'
+                ],
+                notes: [
+                    { date: '12/12/2026', text: 'Dernier essai dans un moule en verre sans précuisson : le dessous n’était pas assez cuit. Passer sur un moule métal perforé ou cercle + précuisson à blanc systématique.' },
+                    { date: '09/12/2026', text: '1 œuf entier + 1 c.à.s d’eau rend la pâte souple au fonçage.' }
+                ]
+            },
+            {
+                id: 'tarte-amandine-poires',
+                title: 'Tarte Amandine (ou Noisette) aux Poires',
+                subtitle: 'Pâte sablée allégée (100g beurre), appareil crème liquide & poires fondantes',
+                category: 'Flans & Tartes',
+                baseDiameter: 22,
+                moldHeight: '3 cm',
+                bakeInfo: '12-15 min à blanc + 30-35 min à 180 °C',
+                status: 'Validée',
+                heroPhoto: REALISTIC_PEAR_TART_URL,
+                heroFallback: DEFAULT_PEAR_TART_SVG,
+                heroCaption: 'Tarte Amandine / Noisette aux poires dorées — Moule 22 cm',
+                ingredientPhotos: [
+                    {
+                        id: 'photo-amandine',
+                        tabLabel: '1. Appareil Amandine / Noisette',
+                        src: BOARD_AMANDINE_SVG,
+                        caption: 'Planche 1 : 100g poudre amande/noisette, 20g maïzena, 20cl crème, 60g sucre, 2 vanillés, 2 œufs, vanille'
+                    },
+                    {
+                        id: 'photo-pate-allegee',
+                        tabLabel: '2. Pâte sablée (100g beurre)',
+                        src: BOARD_PATE_SABLEE_SVG,
+                        caption: 'Planche 2 : Pâte Sablée allégée (220g farine, 100g beurre, 10g sucre glace, 1 œuf, 2 c.à.s eau)'
+                    }
+                ],
+                ingredientSections: [
+                    {
+                        name: 'Pâte Sablée Allégée (100 g de beurre)',
+                        items: [
+                            { qty: 220, unit: 'g', label: 'Farine de blé T55' },
+                            { qty: 100, unit: 'g', label: 'Beurre froid en dés' },
+                            { qty: 10, unit: 'g', label: 'Sucre glace' },
+                            { qty: 1, unit: '', label: 'Œuf entier' },
+                            { qty: 2, unit: 'c.à.s', label: 'Eau froide' },
+                            { qty: 1, unit: 'pincée', label: 'Sel fin' }
+                        ]
+                    },
+                    {
+                        name: 'Appareil Amandine ou Noisette (Proportions Validées)',
+                        items: [
+                            { qty: 100, unit: 'g', label: 'Poudre d’amande (ou 100 g de poudre de noisette)' },
+                            { qty: 20, unit: 'g', label: 'Maïzena (fécule de maïs)' },
+                            { qty: 20, unit: 'cl', label: 'Crème liquide (18 % ou 30 % MG)' },
+                            { qty: 60, unit: 'g', label: 'Sucre (allégé pour équilibrer le chocolat)' },
+                            { qty: 2, unit: 'sachets', label: 'Sucre vanillé' },
+                            { qty: 2, unit: '', label: 'Œufs entiers' },
+                            { qty: 1, unit: 'c.à.s', label: 'Arôme vanille' }
+                        ]
+                    },
+                    {
+                        name: 'Garniture Poires & Finition Chantilly Nutella (Optionnel)',
+                        items: [
+                            { qty: 1, unit: 'boîte', label: 'Poires en conserve (égouttées 30 min et épongées)' },
+                            { qty: 20, unit: 'cl', label: 'Crème liquide entière 30 % MG bien froide (optionnel)' },
+                            { qty: 90, unit: 'g', label: 'Nutella détendu (80 à 100 g pour la chantilly pochée)' }
+                        ]
+                    }
+                ],
+                steps: [
+                    'Préparer la pâte sablée allégée avec 100 g de beurre et 2 c.à.s d’eau froide. Laisser reposer 30 min au frais, foncer le moule à tarte (22 cm), piquer à la fourchette et précuire à blanc 12 à 15 min à 180 °C.',
+                    'Égoutter les poires en conserve au moins 30 min dans une passoire puis les éponger soigneusement avec du papier absorbant.',
+                    'Dans un saladier, fouetter ensemble les 2 œufs, les 60 g de sucre, les 2 sachets de sucre vanillé, les 100 g de poudre d’amande (ou de noisette), les 20 g de maïzena, l’arôme vanille et les 20 cl de crème liquide jusqu’à obtenir un appareil bien lisse.',
+                    'Verser toute la farce sur le fond de tarte précuit (le volume rentre pile dans le moule à tarte de 22 cm) et disposer les poires tranchées par-dessus.',
+                    'Cuire 30 à 35 min à 180 °C jusqu’à ce que la surface soit dorée. Laisser refroidir complètement avant de pocher éventuellement la chantilly montée au Nutella (20 cl crème 30 % + 80–100 g Nutella tiédi).'
+                ],
+                notes: [
+                    { date: '13/12/2026', text: 'Testé avec 100 g de poudre de noisette, 20 g de maïzena, 20 cl de crème liquide, 60 g de sucre, 2 sachets de sucre vanillé et arôme vanille : toute la farce est rentrée nickel dans le moule à tarte !' },
+                    { date: '12/12/2026', text: 'Réduction du sucre à 60 g idéale lorsqu’on ajoute du chocolat ou un pochage chantilly-Nutella sur le dessus.' }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. ÉTAT DE L'APPLICATION & PERSISTANCE
+        // =========================================================================
+        const DATA_KEY = 'livre_recettes_doublepage_v5';
+        const PIN_KEY = 'livre_recettes_pin_v2';
+
+        let bookRecipes = [];
+        let currentSpread = 0; // 0 = Sommaire (p.0-1), 1..N = Recettes, N+1 = Nouvelle Recette
+        let selectedMoldDiameter = 22;
+        let leftPageTab = 'ingredients';
+        let activeBoardIndex = 0;
+        let pinSettings = { enabled: false, code: '1234' };
+        let typedPin = '';
+
+        function initBook() {
+            try {
+                const raw = localStorage.getItem(DATA_KEY);
+                bookRecipes = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(INITIAL_BOOK_DATA));
+            } catch (e) {
+                bookRecipes = JSON.parse(JSON.stringify(INITIAL_BOOK_DATA));
+            }
+
+            try {
+                const rawPin = localStorage.getItem(PIN_KEY);
+                if (rawPin) pinSettings = JSON.parse(rawPin);
+            } catch (e) {}
+
+            document.getElementById('pinCheckbox').checked = pinSettings.enabled;
+            if (pinSettings.enabled) {
+                document.getElementById('lockOverlay').classList.remove('hidden');
+                document.getElementById('lockOverlay').classList.add('flex');
+            }
+
+            renderCurrentSpread();
+        }
+
+        function persistBook() {
+            try {
+                localStorage.setItem(DATA_KEY, JSON.stringify(bookRecipes));
+            } catch (e) {
+                notify('Attention : espace de stockage local plein (pense à exporter en JSON)');
+            }
+        }
+
+        // =========================================================================
+        // 3. NAVIGATION ENTRE LES DOUBLE-PAGES
+        // =========================================================================
+        function totalSpreads() {
+            return bookRecipes.length + 2;
+        }
+
+        function goToSpread(index, anim = '') {
+            if (index < 0 || index >= totalSpreads()) return;
+            currentSpread = index;
+            leftPageTab = 'ingredients';
+            activeBoardIndex = 0;
+            if (index >= 1 && index <= bookRecipes.length) {
+                selectedMoldDiameter = bookRecipes[index - 1].baseDiameter || 22;
+            }
+            renderCurrentSpread(anim);
+        }
+
+        function openRecipe(id) {
+            const idx = bookRecipes.findIndex(r => r.id === id);
+            if (idx !== -1) {
+                goToSpread(idx + 1, 'next');
+            }
+        }
+
+        function goToAddSpread() {
+            goToSpread(totalSpreads() - 1, 'next');
+        }
+
+        function nextSpread() {
+            if (currentSpread < totalSpreads() - 1) {
+                goToSpread(currentSpread + 1, 'next');
+            }
+        }
+
+        function prevSpread() {
+            if (currentSpread > 0) {
+                goToSpread(currentSpread - 1, 'prev');
+            }
+        }
+
+        // =========================================================================
+        // 4. RENDU DES DOUBLE-PAGES (GAUCHE + DROITE)
+        // =========================================================================
+        function renderCurrentSpread(anim = '') {
+            const container = document.getElementById('spreadContainer');
+            const label = document.getElementById('spreadLabel');
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+
+            container.classList.remove('turn-next', 'turn-prev');
+            void container.offsetWidth;
+            if (anim === 'next') container.classList.add('turn-next');
+            if (anim === 'prev') container.classList.add('turn-prev');
+
+            btnPrev.disabled = currentSpread === 0;
+            btnNext.disabled = currentSpread === totalSpreads() - 1;
+
+            if (currentSpread === 0) {
+                label.textContent = 'Pages 0 – 1 • Ex-Libris & Sommaire';
+                container.innerHTML = renderIntroAndTocSpread();
+            } else if (currentSpread >= 1 && currentSpread <= bookRecipes.length) {
+                const recipe = bookRecipes[currentSpread - 1];
+                const leftNum = currentSpread * 2;
+                const rightNum = leftNum + 1;
+                label.textContent = `Pages ${leftNum} – ${rightNum} • ${recipe.title}`;
+                container.innerHTML = renderRecipeDoublePage(recipe, leftNum, rightNum);
+            } else {
+                const leftNum = currentSpread * 2;
+                const rightNum = leftNum + 1;
+                label.textContent = `Pages ${leftNum} – ${rightNum} • Ajouter une recette`;
+                container.innerHTML = renderNewRecipeDoublePage(leftNum, rightNum);
+            }
+        }
+
+        // --- DOUBLE-PAGE 0 : GARDE DU LIVRE (GAUCHE) & SOMMAIRE (DROITE) ---
+        function renderIntroAndTocSpread() {
+            const tocRows = bookRecipes.map((rec, i) => {
+                const pageNum = (i + 1) * 2;
+                return `
+                    <div onclick="openRecipe('${rec.id}')" class="group flex items-baseline py-3 px-2.5 rounded-lg hover:bg-[#f1e7d6] cursor-pointer transition">
+                        <span class="font-display text-lg font-bold text-[#29201c] group-hover:text-[#a83f39] transition">${rec.title}</span>
+                        <span class="toc-dots"></span>
+                        <span class="text-xs italic text-[#665449] mr-3">${rec.category}</span>
+                        <span class="font-display font-bold text-base text-[#9e7640]">p. ${pageNum}</span>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="paper-stack-left">
+                    <div class="book-page page-left p-8 sm:p-10 justify-between">
+                        <div class="flex justify-between text-[11px] uppercase tracking-widest text-[#9e7640]">
+                            <span>Carnet de Pâtisserie</span>
+                            <span>Édition Personnelle</span>
+                        </div>
+
+                        <div class="my-auto mx-auto w-full max-w-sm border-2 border-[#b58d52]/60 rounded-xl p-7 text-center bg-[#f6efe2]/70 shadow-inner">
+                            <p class="font-hand text-2xl text-[#9e7640]">Ex-Libris</p>
+                            <h1 class="font-display text-4xl font-bold text-[#29201c] mt-1 leading-tight">
+                                Mon Livre de<br>Recettes
+                            </h1>
+                            <div class="w-16 h-[1px] bg-[#9e7640] mx-auto my-4"></div>
+                            <p class="italic text-sm text-[#665449] leading-relaxed">
+                                Proportions testées, pesées précises, photos d’ingrédients et secrets de cuisson réunis au fil des fournées.
+                            </p>
+                            <div class="mt-6 pt-4 border-t border-dashed border-[#cbb89e] space-y-2">
+                                <button onclick="openRecipe('flan-framboise')" class="w-full py-2 px-4 rounded-lg bg-[#a83f39] hover:bg-[#91332e] text-[#fbf7ef] font-display text-sm font-semibold shadow transition cursor-pointer">
+                                    1. Flan Pâtissier à la Framboise →
+                                </button>
+                                <button onclick="openRecipe('tarte-amandine-poires')" class="w-full py-2 px-4 rounded-lg bg-[#9e7640] hover:bg-[#866232] text-[#fbf7ef] font-display text-sm font-semibold shadow transition cursor-pointer">
+                                    2. Tarte Amandine aux Poires →
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center text-xs text-[#665449]">
+                            <span>Carnet interactif</span>
+                            <span>Page 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="paper-stack-right">
+                    <div class="book-page page-right p-8 sm:p-10 justify-between">
+                        <div>
+                            <div class="flex justify-between text-[11px] uppercase tracking-widest text-[#9e7640] mb-3">
+                                <span>Table des Matières</span>
+                                <span>Page 1</span>
+                            </div>
+                            <h2 class="font-display text-3xl sm:text-4xl font-bold text-[#29201c] border-b-2 border-[#29201c]/15 pb-2">
+                                Sommaire
+                            </h2>
+                            <p class="font-hand text-xl text-[#665449] mt-1">Clique sur une recette pour tourner directement à sa page :</p>
+
+                            <div class="mt-4 space-y-1 max-h-[430px] overflow-y-auto page-scroll pr-1">
+                                ${tocRows}
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-[#e3d7c3] flex items-center justify-between">
+                            <button onclick="goToAddSpread()" class="text-xs font-semibold text-[#5c7457] hover:underline cursor-pointer">
+                                + Inscrire une nouvelle recette dans le livre
+                            </button>
+                            <span class="text-xs text-[#665449]">Page 1</span>
+                        </div>
+
+                        <div onclick="nextSpread()" class="corner-turn-right" title="Tourner la page"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- DOUBLE-PAGE RECETTE : GAUCHE (LISTE + MOULE) / DROITE (PHOTO GÂTEAU EN HAUT + PLANCHES EN BAS) ---
+        function renderRecipeDoublePage(recipe, leftNum, rightNum) {
+            const baseD = recipe.baseDiameter || 22;
+            const ratio = Math.pow(selectedMoldDiameter / baseD, 2);
+
+            const formatQty = (qty) => {
+                if (qty === null || qty === undefined || qty === '') return '';
+                const val = qty * ratio;
+                return Number.isInteger(val) ? val : Math.round(val * 10) / 10;
+            };
+
+            const moldSizes = [18, 20, 22, 24, 26];
+            const moldButtonsHtml = recipe.baseDiameter ? `
+                <div class="mt-2.5 p-2.5 rounded-xl bg-[#f2e8d7] border border-[#decfae] flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-[#4a382e]">Choix du moule (Ø) :</span>
+                    <div class="flex items-center gap-1">
+                        ${moldSizes.map(size => `
+                            <button onclick="changeMoldSize(${size})" class="px-2 py-0.5 rounded-md text-xs font-bold transition cursor-pointer ${selectedMoldDiameter === size ? 'bg-[#a83f39] text-white shadow-sm' : 'bg-[#fbf7ef] text-[#29201c] hover:bg-[#e7d9c3]'}">
+                                ${size} cm
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            const ingredientsHtml = recipe.ingredientSections.map(sec => `
+                <div class="mb-3 last:mb-0">
+                    <h4 class="font-display text-sm font-bold text-[#9e7640] uppercase tracking-wider border-b border-[#e3d7c3] pb-0.5 mb-1.5">
+                        ${sec.name}
+                    </h4>
+                    <ul class="space-y-1">
+                        ${sec.items.map(item => `
+                            <li class="flex items-start gap-2 text-[13.5px] leading-snug">
+                                <input type="checkbox" class="ing-check mt-1 accent-[#a83f39] cursor-pointer">
+                                <span>
+                                    <strong class="text-[#a83f39]">${formatQty(item.qty)} ${item.unit}</strong> ${item.label}
+                                </span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `).join('');
+
+            const stepsHtml = recipe.steps.map((step, i) => `
+                <div class="flex gap-2.5 mb-2.5">
+                    <span class="w-5 h-5 rounded-full bg-[#4a2c24] text-[#fbf7ef] font-display text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                    <p class="text-[13.5px] leading-relaxed text-[#29201c]">${step}</p>
+                </div>
+            `).join('');
+
+            const notesHtml = (recipe.notes || []).map(n => `
+                <p class="text-xs text-[#4a382e] border-l-2 border-[#9e7640] pl-2 mb-1.5">
+                    <span class="font-semibold">${n.date} :</span> ${n.text}
+                </p>
+            `).join('');
+
+            const ingPhotos = recipe.ingredientPhotos || [];
+            const safeBoardIdx = ingPhotos.length > 0 ? Math.min(activeBoardIndex, ingPhotos.length - 1) : 0;
+            const currentBoard = ingPhotos[safeBoardIdx];
+
+            const boardTabsHtml = ingPhotos.length > 1 ? `
+                <div class="flex items-center gap-1.5">
+                    ${ingPhotos.map((p, idx) => `
+                        <button onclick="switchIngredientBoard(${idx})" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${idx === safeBoardIdx ? 'bg-[#a83f39] text-white shadow-sm' : 'bg-[#efe4d2] text-[#4a382e] hover:bg-[#e3d2b7]'}">
+                            ${p.tabLabel || `Planche ${idx + 1}`}
+                        </button>
+                    `).join('')}
+                    <div class="flex items-center gap-1 ml-1">
+                        <button onclick="cycleIngredientBoard(-1)" title="Planche précédente" class="w-6 h-6 rounded bg-[#efe4d2] hover:bg-[#e3d2b7] text-[#29201c] font-bold text-xs flex items-center justify-center cursor-pointer">‹</button>
+                        <button onclick="cycleIngredientBoard(1)" title="Planche suivante" class="w-6 h-6 rounded bg-[#efe4d2] hover:bg-[#e3d2b7] text-[#29201c] font-bold text-xs flex items-center justify-center cursor-pointer">›</button>
+                    </div>
+                </div>
+            ` : '';
+
+            const bottomRightBoardHtml = currentBoard ? `
+                <div class="cookbook-photo-card rounded-xl relative group flex-1 flex flex-col justify-between min-h-0">
+                    <div class="relative flex-1 min-h-0 rounded-lg overflow-hidden bg-[#ead9c1] cursor-zoom-in" onclick="openLightbox(this.querySelector('img').src, '${currentBoard.caption.replace(/'/g, "\\'")}')">
+                        <img src="${currentBoard.src}" 
+                             alt="${currentBoard.caption}" 
+                             class="w-full h-full object-contain">
+                        <span class="absolute bottom-2 right-2 bg-black/65 text-white text-[11px] px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition">
+                            🔍 Agrandir en plein écran
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 mt-1.5 px-1 shrink-0">
+                        <p class="font-hand text-lg leading-none text-[#29201c] truncate">${currentBoard.caption}</p>
+                        <label class="text-[11px] font-semibold text-[#9e7640] hover:underline cursor-pointer shrink-0">
+                            📷 Importer ma planche
+                            <input type="file" accept="image/*" onchange="replacePhotoFromFile(event, '${recipe.id}', 'ingredient', ${safeBoardIdx})" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            ` : `
+                <div class="flex-1 rounded-xl border-2 border-dashed border-[#cbb89e] bg-[#f4ebdc] flex flex-col items-center justify-center p-4 text-center">
+                    <p class="font-hand text-xl text-[#665449]">Aucune planche d'ingrédients associée</p>
+                    <label class="mt-2 px-3 py-1.5 rounded-lg bg-[#9e7640] text-white text-xs font-semibold cursor-pointer">
+                        📷 Ajouter une photo d'ingrédients
+                        <input type="file" accept="image/*" onchange="addBoardPhotoFromFile(event, '${recipe.id}')" class="hidden">
+                    </label>
+                </div>
+            `;
+
+            return `
+                <!-- PAGE DE GAUCHE -->
+                <div class="paper-stack-left">
+                    <div class="book-page page-left p-6 sm:p-7 justify-between">
+                        <div class="flex-1 flex flex-col min-h-0">
+                            <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-[#9e7640]">
+                                <span>${recipe.category}</span>
+                                <span>Cuisson : ${recipe.bakeInfo}</span>
+                            </div>
+
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#29201c] mt-1 leading-tight">
+                                ${recipe.title}
+                            </h2>
+                            <p class="italic text-xs text-[#665449] mt-0.5">${recipe.subtitle}</p>
+
+                            ${moldButtonsHtml}
+
+                            <div class="flex items-center gap-4 border-b border-[#d8c8b0] mt-3 mb-2.5 text-xs font-display font-bold shrink-0">
+                                <button onclick="leftPageTab='ingredients'; renderCurrentSpread()" class="pb-1.5 border-b-2 transition cursor-pointer ${leftPageTab === 'ingredients' ? 'border-[#a83f39] text-[#a83f39]' : 'border-transparent text-[#665449] hover:text-[#29201c]'}">
+                                    Liste des Ingrédients
+                                </button>
+                                <button onclick="leftPageTab='steps'; renderCurrentSpread()" class="pb-1.5 border-b-2 transition cursor-pointer ${leftPageTab === 'steps' ? 'border-[#a83f39] text-[#a83f39]' : 'border-transparent text-[#665449] hover:text-[#29201c]'}">
+                                    Étapes & Notes d'essais (${recipe.steps.length})
+                                </button>
+                            </div>
+
+                            <div class="flex-1 overflow-y-auto page-scroll pr-1.5">
+                                ${leftPageTab === 'ingredients' ? ingredientsHtml : `
+                                    <div>
+                                        ${stepsHtml}
+                                        <div class="mt-3 p-2.5 rounded-lg bg-[#f2e8d7] border border-[#decfae]">
+                                            <p class="font-display text-xs font-bold text-[#9e7640] uppercase mb-1">Journal d'essais</p>
+                                            ${notesHtml}
+                                            <div class="flex gap-1.5 mt-2">
+                                                <input type="text" id="quickNoteInput" placeholder="Ajouter une note d'essai..." class="flex-1 px-2 py-1 rounded border border-[#cbb89e] bg-white text-xs">
+                                                <button onclick="addQuickNote('${recipe.id}')" class="px-2.5 py-1 rounded bg-[#9e7640] text-white text-xs cursor-pointer">Noter</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-[#e3d7c3] flex items-center justify-between text-xs text-[#665449] shrink-0">
+                            <button onclick="goToSpread(0, 'prev')" class="hover:text-[#a83f39] cursor-pointer">← Sommaire</button>
+                            <span>Page ${leftNum}</span>
+                        </div>
+
+                        <div onclick="prevSpread()" class="corner-turn-left" title="Page précédente"></div>
+                    </div>
+                </div>
+
+                <!-- PAGE DE DROITE : COUPÉE EN 2 MOITIÉS NETTES -->
+                <div class="paper-stack-right">
+                    <div class="book-page page-right p-5 sm:p-6 justify-between">
+                        <div class="flex-1 flex flex-col gap-3 min-h-0 h-full">
+                            <!-- MOITIÉ HAUTE : PHOTO DU DESSERT -->
+                            <div style="flex: 0 0 46%; min-height: 265px;" class="flex flex-col">
+                                <div class="flex items-center justify-between text-[10.5px] uppercase tracking-widest text-[#9e7640] mb-1 shrink-0">
+                                    <span>Aperçu de la réalisation</span>
+                                    <span>Page ${rightNum}</span>
+                                </div>
+                                <div class="cookbook-photo-card rounded-xl relative group flex-1 flex flex-col min-h-0">
+                                    <div class="relative flex-1 min-h-0 rounded-lg overflow-hidden bg-[#e8d6be] cursor-zoom-in" onclick="openLightbox(this.querySelector('img').src, '${recipe.heroCaption.replace(/'/g, "\\'")}')">
+                                        <img src="${recipe.heroPhoto}" 
+                                             onerror="this.onerror=null; this.src='${recipe.heroFallback || DEFAULT_FLAN_HERO_SVG}'"
+                                             alt="${recipe.title}" 
+                                             class="w-full h-full object-cover">
+                                        <span class="absolute bottom-2 right-2 bg-black/65 text-white text-[11px] px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition">
+                                            🔍 Agrandir
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center justify-between mt-1 px-1 shrink-0">
+                                        <p class="font-hand text-lg leading-none text-[#29201c] truncate">${recipe.heroCaption}</p>
+                                        <label class="text-[11px] font-semibold text-[#9e7640] hover:underline cursor-pointer shrink-0">
+                                            📷 Ma photo
+                                            <input type="file" accept="image/*" onchange="replacePhotoFromFile(event, '${recipe.id}', 'hero', 0)" class="hidden">
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SÉPARATEUR -->
+                            <div class="border-t border-dashed border-[#cbb89e] shrink-0"></div>
+
+                            <!-- MOITIÉ BASSE : PLANCHES INGRÉDIENTS GRAND FORMAT AVEC ONGLET -->
+                            <div style="flex: 1 1 54%; min-height: 290px;" class="flex flex-col min-h-0">
+                                <div class="flex items-center justify-between gap-2 mb-1.5 shrink-0">
+                                    <span class="font-display text-xs font-bold uppercase tracking-wider text-[#6b4423]">Planches Ingrédients</span>
+                                    ${boardTabsHtml}
+                                </div>
+                                ${bottomRightBoardHtml}
+                            </div>
+                        </div>
+
+                        <div onclick="nextSpread()" class="corner-turn-right" title="Page suivante"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- DOUBLE-PAGE FINALE : AJOUTER UNE NOUVELLE RECETTE ---
+        function renderNewRecipeDoublePage(leftNum, rightNum) {
+            return `
+                <div class="paper-stack-left">
+                    <div class="book-page page-left p-6 sm:p-8 justify-between">
+                        <div>
+                            <div class="flex justify-between text-[11px] uppercase tracking-widest text-[#9e7640] mb-1">
+                                <span>Nouvelle Fiche</span>
+                                <span>Atelier</span>
+                            </div>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#29201c]">Ajouter une Recette</h2>
+                            <p class="font-hand text-lg text-[#665449]">Renseigne les quantités (page gauche) et les photos (page droite).</p>
+
+                            <div class="mt-3 space-y-2.5 text-xs">
+                                <div>
+                                    <label class="block font-bold mb-0.5">Titre de la recette *</label>
+                                    <input type="text" id="addTitle" placeholder="Ex : Tarte au citron meringuée" class="w-full px-2.5 py-1.5 rounded-lg border border-[#cbb89e] bg-white">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block font-bold mb-0.5">Catégorie</label>
+                                        <input type="text" id="addCategory" value="Flans & Tartes" class="w-full px-2.5 py-1.5 rounded-lg border border-[#cbb89e] bg-white">
+                                    </div>
+                                    <div>
+                                        <label class="block font-bold mb-0.5">Diamètre moule (cm)</label>
+                                        <input type="number" id="addDiameter" value="22" class="w-full px-2.5 py-1.5 rounded-lg border border-[#cbb89e] bg-white">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block font-bold mb-0.5">Ingrédients (1 par ligne : Quantité Unité Nom) *</label>
+                                    <textarea id="addIngredients" rows="8" placeholder="250 g Farine T55&#10;125 g Beurre&#10;1 Œuf entier&#10;80 g Sucre" class="w-full p-2.5 rounded-lg border border-[#cbb89e] bg-white font-mono text-xs"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-[#e3d7c3] flex justify-between text-xs text-[#665449]">
+                            <button onclick="prevSpread()" class="hover:text-[#a83f39] cursor-pointer">← Page précédente</button>
+                            <span>Page ${leftNum}</span>
+                        </div>
+                        <div onclick="prevSpread()" class="corner-turn-left"></div>
+                    </div>
+                </div>
+
+                <div class="paper-stack-right">
+                    <div class="book-page page-right p-6 sm:p-8 justify-between">
+                        <div class="space-y-3 text-xs">
+                            <div class="flex justify-between text-[11px] uppercase tracking-widest text-[#9e7640]">
+                                <span>Préparation & Visuels</span>
+                                <span>Enregistrement</span>
+                            </div>
+
+                            <div>
+                                <label class="block font-bold mb-0.5">Étapes de préparation (1 étape par ligne) *</label>
+                                <textarea id="addSteps" rows="8" placeholder="Préparer la pâte et laisser reposer 30 min.&#10;Cuire à 180 °C pendant 35 min." class="w-full p-2.5 rounded-lg border border-[#cbb89e] bg-white leading-relaxed"></textarea>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-[#f2e8d7] border border-[#decfae] space-y-2">
+                                <p class="font-bold text-[#29201c]">Photos pour la page de droite (optionnel)</p>
+                                <div>
+                                    <label class="block text-[11px] text-[#665449]">Photo du gâteau fini :</label>
+                                    <input type="file" id="addHeroFile" accept="image/*" class="text-[11px] mt-0.5">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-[#665449]">Photo planche ingrédients :</label>
+                                    <input type="file" id="addIngFile" accept="image/*" class="text-[11px] mt-0.5">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <button onclick="saveNewRecipeFromBook()" class="w-full py-2.5 px-4 rounded-xl bg-[#a83f39] hover:bg-[#91332e] text-white font-display font-bold text-sm shadow cursor-pointer">
+                                Ajouter cette double-page au livre →
+                            </button>
+                            <div class="pt-1 border-t border-[#e3d7c3] flex justify-between text-xs text-[#665449]">
+                                <span>Sauvegarde automatique</span>
+                                <span>Page ${rightNum}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 5. INTERACTIONS : MOULE, PHOTOS, NOTES & AJOUT
+        // =========================================================================
+        function changeMoldSize(diameter) {
+            selectedMoldDiameter = diameter;
+            renderCurrentSpread();
+        }
+
+        function switchIngredientBoard(index) {
+            activeBoardIndex = index;
+            renderCurrentSpread();
+        }
+
+        function cycleIngredientBoard(delta) {
+            const recipe = bookRecipes[currentSpread - 1];
+            if (!recipe || !recipe.ingredientPhotos || recipe.ingredientPhotos.length === 0) return;
+            const len = recipe.ingredientPhotos.length;
+            activeBoardIndex = (activeBoardIndex + delta + len) % len;
+            renderCurrentSpread();
+        }
+
+        function replacePhotoFromFile(event, recipeId, targetType, index) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const recipe = bookRecipes.find(r => r.id === recipeId);
+                if (!recipe) return;
+                if (targetType === 'hero') {
+                    recipe.heroPhoto = e.target.result;
+                } else if (targetType === 'ingredient' && recipe.ingredientPhotos[index]) {
+                    recipe.ingredientPhotos[index].src = e.target.result;
+                }
+                persistBook();
+                renderCurrentSpread();
+                notify('Photo enregistrée dans le livre !');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addBoardPhotoFromFile(event, recipeId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const recipe = bookRecipes.find(r => r.id === recipeId);
+                if (!recipe) return;
+                recipe.ingredientPhotos = recipe.ingredientPhotos || [];
+                recipe.ingredientPhotos.push({
+                    id: 'board-' + Date.now(),
+                    tabLabel: `Planche ${recipe.ingredientPhotos.length + 1}`,
+                    src: e.target.result,
+                    caption: file.name.replace(/\.[^/.]+$/, '')
+                });
+                activeBoardIndex = recipe.ingredientPhotos.length - 1;
+                persistBook();
+                renderCurrentSpread();
+                notify('Planche d’ingrédients ajoutée !');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function openLightbox(src, caption) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxCaption').textContent = caption || '';
+            const lb = document.getElementById('photoLightbox');
+            lb.classList.remove('hidden');
+            lb.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const lb = document.getElementById('photoLightbox');
+            lb.classList.add('hidden');
+            lb.classList.remove('flex');
+        }
+
+        function addQuickNote(recipeId) {
+            const input = document.getElementById('quickNoteInput');
+            const val = input.value.trim();
+            if (!val) return;
+            const recipe = bookRecipes.find(r => r.id === recipeId);
+            if (recipe) {
+                recipe.notes = recipe.notes || [];
+                recipe.notes.unshift({ date: new Date().toLocaleDateString('fr-FR'), text: val });
+                persistBook();
+                renderCurrentSpread();
+                notify('Note ajoutée au journal');
+            }
+        }
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve) => {
+                if (!file) return resolve(null);
+                const r = new FileReader();
+                r.onload = e => resolve(e.target.result);
+                r.readAsDataURL(file);
+            });
+        }
+
+        async function saveNewRecipeFromBook() {
+            const title = document.getElementById('addTitle').value.trim();
+            const category = document.getElementById('addCategory').value.trim() || 'Pâtisserie';
+            const baseDiameter = parseInt(document.getElementById('addDiameter').value, 10) || 22;
+            const rawIng = document.getElementById('addIngredients').value.trim();
+            const rawSteps = document.getElementById('addSteps').value.trim();
+
+            if (!title || !rawIng || !rawSteps) {
+                notify('Complète le titre, les ingrédients et les étapes');
+                return;
+            }
+
+            const heroFile = document.getElementById('addHeroFile').files[0];
+            const ingFile = document.getElementById('addIngFile').files[0];
+            const heroData = await readFileAsDataURL(heroFile);
+            const ingData = await readFileAsDataURL(ingFile);
+
+            const items = rawIng.split('\n').filter(l => l.trim()).map(line => {
+                const m = line.trim().match(/^(\d+(?:[.,]\d+)?)\s*([a-zA-Zéèêàûç.°]+)?\s+(.+)$/);
+                if (m) return { qty: parseFloat(m[1].replace(',', '.')), unit: m[2] || '', label: m[3] };
+                return { qty: null, unit: '', label: line.trim() };
+            });
+
+            const steps = rawSteps.split('\n').filter(l => l.trim());
+            const newId = 'rec-' + Date.now();
+
+            bookRecipes.push({
+                id: newId,
+                title,
+                subtitle: `Recette maison — Moule Ø ${baseDiameter} cm`,
+                category,
+                baseDiameter,
+                moldHeight: 'Standard',
+                bakeInfo: 'Selon four',
+                status: 'Nouvelle',
+                heroPhoto: heroData || DEFAULT_FLAN_HERO_SVG,
+                heroCaption: `${title} — Moule ${baseDiameter} cm`,
+                ingredientPhotos: ingData ? [{ id: 'p1', tabLabel: '1. Ingrédients', src: ingData, caption: 'Ingrédients préparés' }] : [],
+                ingredientSections: [{ name: 'Ingrédients', items }],
+                steps,
+                notes: []
+            });
+
+            persistBook();
+            openRecipe(newId);
+            notify('Nouvelle double-page ajoutée au livre !');
+        }
+
+        // =========================================================================
+        // 6. PIN & SAUVEGARDE JSON
+        // =========================================================================
+        function enterPinDigit(d) {
+            if (typedPin.length >= 4) return;
+            typedPin += d;
+            refreshPinDots();
+            if (typedPin.length === 4) {
+                if (typedPin === pinSettings.code) {
+                    document.getElementById('lockOverlay').classList.add('hidden');
+                    document.getElementById('lockOverlay').classList.remove('flex');
+                    typedPin = '';
+                    refreshPinDots();
+                } else {
+                    notify('Code PIN incorrect');
+                    setTimeout(() => { typedPin = ''; refreshPinDots(); }, 350);
+                }
+            }
+        }
+
+        function resetPinEntry() {
+            typedPin = '';
+            refreshPinDots();
+        }
+
+        function disablePinLock() {
+            pinSettings.enabled = false;
+            localStorage.setItem(PIN_KEY, JSON.stringify(pinSettings));
+            document.getElementById('pinCheckbox').checked = false;
+            document.getElementById('lockOverlay').classList.add('hidden');
+            document.getElementById('lockOverlay').classList.remove('flex');
+        }
+
+        function refreshPinDots() {
+            const dots = document.getElementById('pinDots').children;
+            for (let i = 0; i < 4; i++) {
+                dots[i].classList.toggle('bg-[#4a2c24]', i < typedPin.length);
+            }
+        }
+
+        function toggleToolsModal() {
+            const m = document.getElementById('toolsModal');
+            m.classList.toggle('hidden');
+            m.classList.toggle('flex');
+        }
+
+        function togglePinState() {
+            pinSettings.enabled = document.getElementById('pinCheckbox').checked;
+            localStorage.setItem(PIN_KEY, JSON.stringify(pinSettings));
+            notify(pinSettings.enabled ? 'Verrouillage PIN activé' : 'Verrouillage PIN désactivé');
+        }
+
+        function updatePinCode() {
+            const v = document.getElementById('pinField').value.trim();
+            if (!/^\d{4}$/.test(v)) return notify('Saisis 4 chiffres');
+            pinSettings.code = v;
+            pinSettings.enabled = true;
+            document.getElementById('pinCheckbox').checked = true;
+            document.getElementById('pinField').value = '';
+            localStorage.setItem(PIN_KEY, JSON.stringify(pinSettings));
+            notify('Code PIN mis à jour');
+        }
+
+        function downloadBookBackup() {
+            const blob = new Blob([JSON.stringify(bookRecipes, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mon-livre-recettes-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function uploadBookBackup(ev) {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const r = new FileReader();
+            r.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data)) {
+                        bookRecipes = data;
+                        persistBook();
+                        toggleToolsModal();
+                        goToSpread(0);
+                        notify('Livre restauré avec succès');
+                    }
+                } catch (err) {
+                    notify('Fichier JSON invalide');
+                }
+            };
+            r.readAsText(file);
+        }
+
+        function notify(msg) {
+            const el = document.getElementById('toastMsg');
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            setTimeout(() => el.classList.add('opacity-0'), 2600);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+            if (e.key === 'ArrowRight') nextSpread();
+            if (e.key === 'ArrowLeft') prevSpread();
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        window.onload = initBook;
+    </script>
+</body>
+</html>
