@@ -18,13 +18,10 @@
         }
         .font-display { font-family: 'Playfair Display', Georgia, serif; }
         .font-hand { font-family: 'Caveat', cursive; }
-
         .ing-check:checked + span {
             text-decoration: line-through;
             color: #9c8b7e;
         }
-
-        /* Barre de défilement fine et discrète */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-thumb { background: rgba(158, 118, 64, 0.35); border-radius: 99px; }
     </style>
@@ -48,11 +45,14 @@
 
             <!-- Outils -->
             <div class="flex items-center gap-2">
+                <button id="googleAuthBtn" onclick="handleGoogleAuth()" class="px-3 py-1.5 rounded-lg bg-[#e6c896] hover:bg-[#d9b87e] text-[#29201c] text-xs font-bold transition cursor-pointer">
+                    Connexion Google
+                </button>
                 <button onclick="openView('add')" class="px-3 py-1.5 rounded-lg bg-[#5c7457] hover:bg-[#4c6148] text-white text-xs font-semibold transition cursor-pointer">
                     + Nouvelle
                 </button>
                 <button onclick="toggleToolsModal()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#e8dcc8] text-xs transition cursor-pointer">
-                    Sauvegarde &amp; GitHub
+                    Sauvegarde
                 </button>
             </div>
         </div>
@@ -70,35 +70,17 @@
         </div>
     </div>
 
-    <!-- MODALE SAUVEGARDE JSON & SYNC GITHUB -->
+    <!-- MODALE SAUVEGARDE JSON -->
     <div id="toolsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
         <div class="w-full max-w-lg rounded-2xl bg-[#fbf7ef] border-2 border-[#9e7640] p-6 text-[#29201c] shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-[#e3d7c3] pb-2.5">
-                <h3 class="font-display text-xl font-bold">Sauvegarde &amp; Synchro GitHub</h3>
+                <h3 class="font-display text-xl font-bold">Sauvegarde de secours (.json)</h3>
                 <button onclick="toggleToolsModal()" class="text-[#665449] hover:text-black cursor-pointer">✕</button>
             </div>
             <div class="mt-4 space-y-4 text-sm">
                 <p class="text-xs text-[#665449]">
-                    Option 1 (multiplateforme) : <strong>recettes.html</strong> reste le code du site, et <strong>mes-recettes.json</strong> stocke tes recettes, planches, photos et notes sur ton dépôt GitHub.
+                    Avec <strong>Connexion Google</strong>, tes recettes et photos sont sauvegardées en temps réel sur Firebase (MyLife). Tu peux aussi garder un fichier <strong>.json</strong> de secours.
                 </p>
-
-                <!-- Config GitHub (stockée uniquement dans ce navigateur) -->
-                <div class="p-3.5 rounded-xl bg-[#f1e7d6] border border-[#d8c8b0] space-y-2.5">
-                    <div class="font-bold text-xs uppercase tracking-wider text-[#3b211b]">Connexion GitHub (locale)</div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <input type="text" id="ghOwner" placeholder="Propriétaire (ex: bigkarim93)" class="px-2.5 py-1.5 rounded-lg border border-[#cbb89e] bg-white text-xs">
-                        <input type="text" id="ghRepo" placeholder="Dépôt (ex: MyLife)" class="px-2.5 py-1.5 rounded-lg border border-[#cbb89e] bg-white text-xs">
-                    </div>
-                    <input type="text" id="ghPath" placeholder="Chemin JSON (ex: mes-recettes.json)" class="w-full px-2.5 py-1.5 rounded-lg border border-[#cbb89e] bg-white text-xs">
-                    <input type="password" id="ghToken" placeholder="Token GitHub (Fine-grained, jamais partagé)" class="w-full px-2.5 py-1.5 rounded-lg border border-[#cbb89e] bg-white text-xs">
-                    <div class="flex flex-wrap gap-2 pt-1">
-                        <button onclick="saveGithubConfig()" class="px-3 py-1.5 rounded-lg bg-[#3b211b] text-white text-xs font-semibold cursor-pointer">Enregistrer config</button>
-                        <button onclick="publishJsonToGithub()" class="flex-1 px-3 py-1.5 rounded-lg bg-[#a83f39] hover:bg-[#8f332e] text-white text-xs font-semibold cursor-pointer">
-                            🚀 Publier mes-recettes.json
-                        </button>
-                    </div>
-                </div>
-
                 <div class="flex gap-2">
                     <button onclick="downloadBookBackup()" class="flex-1 py-2 px-3 rounded-lg bg-[#5c7457] text-white text-xs font-semibold cursor-pointer">Exporter mes-recettes.json</button>
                     <label class="flex-1 py-2 px-3 rounded-lg bg-[#9e7640] text-white text-xs font-semibold text-center cursor-pointer">
@@ -113,12 +95,144 @@
         </div>
     </div>
 
+    <!-- MODALE RECADRAGE MINIATURE SOMMAIRE -->
+    <div id="cropModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[#fbf7ef] border-2 border-[#9e7640] p-5 text-[#29201c] shadow-2xl">
+            <div class="flex items-center justify-between border-b border-[#e3d7c3] pb-2 mb-3">
+                <h3 class="font-display text-lg font-bold">🎯 Cadrer la miniature</h3>
+                <button onclick="closeCropModal()" class="text-[#665449] hover:text-black cursor-pointer">✕</button>
+            </div>
+            <div class="h-52 w-full rounded-xl overflow-hidden bg-[#e6d3b8] border border-[#d8c8b0] mb-4">
+                <img id="cropPreviewImg" src="" alt="Aperçu cadrage" class="w-full h-full object-cover">
+            </div>
+            <div class="space-y-3 text-xs">
+                <label class="block">
+                    <span class="font-bold">Position horizontale (X) : <span id="cropXVal">50</span>%</span>
+                    <input id="cropXInput" type="range" min="0" max="100" value="50" oninput="updateCropPreview()" class="w-full accent-[#a83f39]">
+                </label>
+                <label class="block">
+                    <span class="font-bold">Position verticale (Y) : <span id="cropYVal">50</span>%</span>
+                    <input id="cropYInput" type="range" min="0" max="100" value="50" oninput="updateCropPreview()" class="w-full accent-[#a83f39]">
+                </label>
+                <label class="block">
+                    <span class="font-bold">Zoom : <span id="cropZoomVal">1.0</span>x</span>
+                    <input id="cropZoomInput" type="range" min="1" max="2.5" step="0.05" value="1" oninput="updateCropPreview()" class="w-full accent-[#a83f39]">
+                </label>
+            </div>
+            <div class="flex gap-2 mt-4">
+                <button onclick="resetCropValues()" class="px-3 py-2 rounded-lg bg-[#ede3d2] text-[#29201c] text-xs font-bold cursor-pointer">Réinitialiser</button>
+                <button onclick="saveCropValues()" class="flex-1 py-2 rounded-lg bg-[#5c7457] text-white text-xs font-bold cursor-pointer">Enregistrer le cadrage</button>
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST -->
     <div id="toastMsg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-[#29201c] text-[#fbf7ef] border border-[#b58d52] text-xs shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
+    <!-- FIREBASE (GOOGLE AUTH + FIRESTORE) POUR SYNC TEMPS RÉEL -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAzhS2e1HiyIEqFPOt_4TJIy1RmerTMnSs",
+            authDomain: "mylife-7d2bf.firebaseapp.com",
+            projectId: "mylife-7d2bf",
+            storageBucket: "mylife-7d2bf.firebasestorage.app",
+            messagingSenderId: "94762712639",
+            appId: "1:94762712639:web:ca903e3e4a367454ed028a"
+        };
+
+        const fbApp = initializeApp(firebaseConfig);
+        const fbAuth = getAuth(fbApp);
+        const fbDb = getFirestore(fbApp);
+        const provider = new GoogleAuthProvider();
+        const appId = firebaseConfig.projectId;
+
+        let currentUser = null;
+        let unsubscribeRecipes = null;
+
+        function updateAuthBtn() {
+            const btn = document.getElementById('googleAuthBtn');
+            if (!btn) return;
+            if (currentUser) {
+                btn.textContent = `☁️ ${currentUser.displayName ? currentUser.displayName.split(' ')[0] : 'Connecté'}`;
+                btn.title = `Synchronisé avec ${currentUser.email} (cliquer pour déconnecter)`;
+                btn.className = "px-3 py-1.5 rounded-lg bg-[#5c7457] hover:bg-[#4c6148] text-white text-xs font-bold transition cursor-pointer";
+            } else {
+                btn.textContent = "Connexion Google";
+                btn.title = "Se connecter pour synchroniser ordinateur et téléphone";
+                btn.className = "px-3 py-1.5 rounded-lg bg-[#e6c896] hover:bg-[#d9b87e] text-[#29201c] text-xs font-bold transition cursor-pointer";
+            }
+        }
+
+        window.handleGoogleAuth = async function () {
+            try {
+                if (currentUser) {
+                    await signOut(fbAuth);
+                    notify('Déconnecté de Google');
+                } else {
+                    await signInWithPopup(fbAuth, provider);
+                    notify('Connecté ! Synchronisation en cours...');
+                }
+            } catch (err) {
+                console.error(err);
+                notify('Connexion Google annulée ou bloquée');
+            }
+        };
+
+        window.saveRecipesToCloud = async function (data) {
+            if (!currentUser) return;
+            try {
+                const ref = doc(fbDb, 'artifacts', appId, 'users', currentUser.uid, 'recettes_app', 'carnet');
+                await setDoc(ref, {
+                    items: JSON.stringify(data),
+                    updatedAt: Date.now()
+                });
+            } catch (err) {
+                console.error(err);
+                notify('Erreur sync cloud (image trop lourde ?)');
+            }
+        };
+
+        onAuthStateChanged(fbAuth, (user) => {
+            currentUser = user;
+            updateAuthBtn();
+
+            if (unsubscribeRecipes) {
+                unsubscribeRecipes();
+                unsubscribeRecipes = null;
+            }
+
+            if (user) {
+                const ref = doc(fbDb, 'artifacts', appId, 'users', user.uid, 'recettes_app', 'carnet');
+                unsubscribeRecipes = onSnapshot(ref, (snap) => {
+                    if (snap.exists()) {
+                        const cloud = snap.data();
+                        if (cloud && cloud.items) {
+                            try {
+                                const parsed = JSON.parse(cloud.items);
+                                if (Array.isArray(parsed)) {
+                                    window.applyCloudRecipes(parsed);
+                                }
+                            } catch (e) {
+                                console.error('Erreur lecture cloud:', e);
+                            }
+                        }
+                    } else if (window.getRecipesData) {
+                        window.saveRecipesToCloud(window.getRecipesData());
+                    }
+                }, (err) => {
+                    console.error('Erreur écoute Firestore:', err);
+                });
+            }
+        });
+    </script>
+
     <script>
         // =========================================================================
-        // 1. PLANCHES VISUELLES HAUTE RÉSOLUTION (SVG EMBARQUÉS)
+        // 1. PLANCHES VISUELLES PAR DÉFAUT
         // =========================================================================
         const REALISTIC_FLAN_PHOTO_URL = "https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=1000&q=85";
         const REALISTIC_PEAR_TART_URL = "https://images.unsplash.com/photo-1519915028121-7d3463d20b13?auto=format&fit=crop&w=1000&q=85";
@@ -141,23 +255,12 @@
                 <ellipse cx="450" cy="245" rx="250" ry="135" fill="#faf6ef" stroke="#d8ccb8" stroke-width="4"/>
                 <ellipse cx="450" cy="240" rx="205" ry="108" fill="#c98b44" stroke="#a66b28" stroke-width="6"/>
                 <ellipse cx="450" cy="240" rx="185" ry="95" fill="#f2d58a"/>
-                <ellipse cx="375" cy="210" rx="45" ry="22" fill="#fcf5df" stroke="#d4af6a" stroke-width="2" transform="rotate(-25 375 210)"/>
-                <ellipse cx="525" cy="210" rx="45" ry="22" fill="#fcf5df" stroke="#d4af6a" stroke-width="2" transform="rotate(25 525 210)"/>
-                <ellipse cx="375" cy="272" rx="45" ry="22" fill="#fcf5df" stroke="#d4af6a" stroke-width="2" transform="rotate(25 375 272)"/>
-                <ellipse cx="525" cy="272" rx="45" ry="22" fill="#fcf5df" stroke="#d4af6a" stroke-width="2" transform="rotate(-25 525 272)"/>
             </svg>
         `);
 
         const BOARD_PATE_SABLEE_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520">
-                <defs>
-                    <linearGradient id="wood1" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#ead9c1"/>
-                        <stop offset="50%" stop-color="#e1ccb0"/>
-                        <stop offset="100%" stop-color="#d6be9e"/>
-                    </linearGradient>
-                </defs>
-                <rect width="960" height="520" fill="url(#wood1)"/>
+                <rect width="960" height="520" fill="#e4d0b5"/>
                 <text x="480" y="54" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#6b4423" text-anchor="middle" letter-spacing="3">PÂTE SABLÉE</text>
                 <circle cx="480" cy="340" r="84" fill="#edd49b" stroke="#d8b979" stroke-width="3"/>
                 <text x="480" y="116" font-family="sans-serif" font-size="20" font-weight="bold" fill="#29201c" text-anchor="middle">150 g • Beurre (ou 100 g)</text>
@@ -186,9 +289,6 @@
             </svg>
         `);
 
-        // =========================================================================
-        // 2. DONNÉES STRUCTURÉES PAR PRÉPARATION
-        // =========================================================================
         const INITIAL_RECIPES = [
             {
                 id: 'flan-framboise',
@@ -230,14 +330,12 @@
                     }
                 ],
                 steps: [
-                    'Sabler farine, sucre glace, sel et beurre. Lier avec 1 œuf entier et 1 c.à.s d’eau froide. Étaler entre 2 feuilles à 3 mm avec baguettes d’espacement.',
+                    'Sabler farine, sucre glace, sel et beurre. Lier avec 1 œuf entier et 1 c.à.s d’eau froide. Étaler entre 2 feuilles à 3 mm.',
                     'Foncer le moule métal, piquer et congeler 15 min. Précuire à blanc 12 à 15 min à 180 °C.',
                     'Chauffer lait, sucre et sucre vanillé. Fouetter œufs, maïzena et vanille, verser le lait chaud puis épaissir sur feu doux.',
                     'Verser l’appareil tiédi sur le fond précuit et cuire 35–40 min à 180 °C.'
                 ],
-                notes: [
-                    { date: '12/12/2026', text: 'Préférer un moule métal + précuisson à blanc lestée pour un fond bien croustillant.' }
-                ]
+                notes: []
             },
             {
                 id: 'tarte-amandine-poires',
@@ -274,44 +372,24 @@
         ];
 
         // =========================================================================
-        // 3. ÉTAT & NAVIGATION
+        // 2. ÉTAT & INITIALISATION
         // =========================================================================
         const DATA_KEY = 'livre_recettes_visuel_v6';
-        const GH_CONFIG_KEY = 'livre_recettes_gh_config_v1';
         let recipes = [];
         let activeView = 'home';
         let activeRecipeId = 'flan-framboise';
         let activePartIndex = 0;
         let partViewMode = 'image';
         let selectedDiameter = 22;
-        let ghConfig = { owner: 'bigkarim93', repo: 'MyLife', path: 'mes-recettes.json', token: '' };
+        let croppingRecipeId = null;
 
-        async function initApp() {
-            loadGithubConfig();
-            let loadedFromRemote = false;
-
+        function initApp() {
             try {
-                const jsonPath = ghConfig.path || 'mes-recettes.json';
-                const res = await fetch(`${jsonPath}?t=${Date.now()}`, { cache: 'no-store' });
-                if (res.ok) {
-                    const remoteData = await res.json();
-                    if (Array.isArray(remoteData) && remoteData.length > 0) {
-                        recipes = remoteData;
-                        loadedFromRemote = true;
-                        localStorage.setItem(DATA_KEY, JSON.stringify(recipes));
-                    }
-                }
-            } catch (e) {}
-
-            if (!loadedFromRemote) {
-                try {
-                    const raw = localStorage.getItem(DATA_KEY);
-                    recipes = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(INITIAL_RECIPES));
-                } catch (e) {
-                    recipes = JSON.parse(JSON.stringify(INITIAL_RECIPES));
-                }
+                const raw = localStorage.getItem(DATA_KEY);
+                recipes = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(INITIAL_RECIPES));
+            } catch (e) {
+                recipes = JSON.parse(JSON.stringify(INITIAL_RECIPES));
             }
-
             renderTopNav();
             renderMain();
         }
@@ -320,9 +398,22 @@
             try {
                 localStorage.setItem(DATA_KEY, JSON.stringify(recipes));
             } catch (e) {
-                notify('Stockage local plein : pense à exporter en JSON.');
+                notify('Mémoire locale pleine : connecte Google pour sauvegarder sur Firebase.');
+            }
+            if (window.saveRecipesToCloud) {
+                window.saveRecipesToCloud(recipes);
             }
         }
+
+        window.getRecipesData = () => recipes;
+        window.applyCloudRecipes = (cloudList) => {
+            recipes = cloudList;
+            try {
+                localStorage.setItem(DATA_KEY, JSON.stringify(recipes));
+            } catch (e) {}
+            renderTopNav();
+            renderMain();
+        };
 
         function openView(view, recipeId = null) {
             activeView = view;
@@ -340,6 +431,7 @@
 
         function renderTopNav() {
             const nav = document.getElementById('topRecipeNav');
+            if (!nav) return;
             nav.innerHTML = `
                 <button onclick="openView('home')" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${activeView === 'home' ? 'bg-[#fbf7ef] text-[#29201c]' : 'bg-white/10 text-[#e8dcc8] hover:bg-white/20'}">
                     Sommaire
@@ -366,7 +458,7 @@
         }
 
         // =========================================================================
-        // 4. VUE SOMMAIRE (AVEC RECADRAGE & ZOOM)
+        // 3. VUES
         // =========================================================================
         function renderHomeView() {
             return `
@@ -374,63 +466,39 @@
                     <h1 class="font-display text-3xl sm:text-4xl font-bold text-[#29201c]">Mes Recettes en Images</h1>
                     <p class="text-sm sm:text-base text-[#665449] mt-1">Clique sur une recette pour afficher directement ses planches d'ingrédients en grand format.</p>
                 </div>
-
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     ${recipes.map(r => {
                         const pos = r.heroPos || { x: 50, y: 50, zoom: 1 };
                         return `
                         <div class="bg-[#fbf7ef] rounded-2xl overflow-hidden border border-[#dfd2bc] shadow-sm hover:shadow-xl transition flex flex-col">
                             <div onclick="openView('recipe', '${r.id}')" class="h-52 bg-[#e6d3b8] overflow-hidden cursor-pointer">
-                                <img src="${r.heroPhoto}" onerror="this.onerror=null; this.src='${r.heroFallback || DEFAULT_FLAN_HERO_SVG}'" alt="${r.title}" style="object-position: ${pos.x}% ${pos.y}%; transform: scale(${pos.zoom || 1}); transform-origin: ${pos.x}% ${pos.y}%;" class="w-full h-full object-cover hover:brightness-105 transition duration-300">
+                                <img src="${r.heroPhoto}" onerror="this.onerror=null; this.src='${r.heroFallback || DEFAULT_FLAN_HERO_SVG}'" alt="${r.title}" class="w-full h-full object-cover transition duration-500" style="object-position: ${pos.x}% ${pos.y}%; transform: scale(${pos.zoom});">
                             </div>
                             <div class="p-4 flex-1 flex flex-col justify-between">
                                 <div>
                                     <div class="flex items-start justify-between gap-2">
                                         <h2 onclick="openView('recipe', '${r.id}')" class="font-display text-xl font-bold text-[#29201c] cursor-pointer hover:text-[#a83f39] transition">${r.title}</h2>
-                                        <button onclick="editRecipeMeta('${r.id}')" class="px-2 py-1 rounded-lg bg-[#ede3d2] hover:bg-[#e0d2ba] text-[#3b211b] text-xs font-semibold shrink-0 cursor-pointer" title="Renommer / Cuisson">
-                                            ✏️
-                                        </button>
+                                        <button onclick="editRecipeMeta('${r.id}')" class="px-2 py-1 rounded-lg bg-[#ede3d2] hover:bg-[#e0d2ba] text-[#3b211b] text-xs font-semibold shrink-0 cursor-pointer" title="Renommer / Cuisson">✏️</button>
                                     </div>
                                     <p class="text-xs text-[#665449] mt-1">${r.subtitle}</p>
                                 </div>
-                                <div class="mt-3 pt-3 border-t border-[#ece2d0] space-y-2 text-xs">
-                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="mt-3 pt-3 border-t border-[#ece2d0] flex flex-wrap items-center justify-between gap-2 text-xs">
+                                    <div class="flex items-center gap-1.5">
                                         <label class="px-2.5 py-1 rounded-lg bg-[#9e7640] hover:bg-[#866232] text-white font-semibold cursor-pointer">
                                             📷 Photo
                                             <input type="file" accept="image/*" onchange="replaceHeroImage(event, '${r.id}')" class="hidden">
                                         </label>
-                                        <button onclick="toggleHeroCropPanel('${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#ede3d2] hover:bg-[#e0d2ba] text-[#3b211b] font-semibold cursor-pointer">
-                                            🎯 Cadrer
-                                        </button>
-                                        <button onclick="openView('recipe', '${r.id}')" class="font-bold text-[#a83f39] hover:underline cursor-pointer">Ouvrir →</button>
+                                        <button onclick="openCropModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#ede3d2] hover:bg-[#e0d2ba] text-[#29201c] font-semibold cursor-pointer">🎯 Cadrer</button>
                                     </div>
-                                    <div id="cropPanel-${r.id}" class="hidden p-2.5 rounded-xl bg-[#f3eadb] border border-[#e0d2ba] space-y-2">
-                                        <div class="flex items-center gap-2">
-                                            <span class="w-14 text-[11px] text-[#665449]">Gauche/D</span>
-                                            <input type="range" min="0" max="100" value="${pos.x}" oninput="updateHeroCrop('${r.id}', 'x', this.value)" class="flex-1 accent-[#a83f39] cursor-pointer">
-                                        </div>
-                                        <div class="flex items-center gap-2">
-                                            <span class="w-14 text-[11px] text-[#665449]">Haut/Bas</span>
-                                            <input type="range" min="0" max="100" value="${pos.y}" oninput="updateHeroCrop('${r.id}', 'y', this.value)" class="flex-1 accent-[#a83f39] cursor-pointer">
-                                        </div>
-                                        <div class="flex items-center gap-2">
-                                            <span class="w-14 text-[11px] text-[#665449]">Zoom</span>
-                                            <input type="range" min="1" max="2" step="0.05" value="${pos.zoom || 1}" oninput="updateHeroCrop('${r.id}', 'zoom', this.value)" class="flex-1 accent-[#a83f39] cursor-pointer">
-                                            <button onclick="resetHeroCrop('${r.id}')" class="px-2 py-0.5 rounded bg-white border border-[#cbb89e] text-[11px] cursor-pointer">Reset</button>
-                                        </div>
-                                    </div>
+                                    <button onclick="openView('recipe', '${r.id}')" class="font-bold text-[#a83f39] hover:underline cursor-pointer">Ouvrir →</button>
                                 </div>
                             </div>
-                        </div>
-                    `;
+                        </div>`;
                     }).join('')}
                 </div>
             `;
         }
 
-        // =========================================================================
-        // 5. VUE RECETTE
-        // =========================================================================
         function renderRecipeView(rec) {
             const isStepsTab = activePartIndex === 'steps';
             const part = !isStepsTab ? (rec.parts[activePartIndex] || rec.parts[0]) : null;
@@ -447,7 +515,6 @@
                         <h1 class="font-display text-2xl sm:text-3xl font-bold text-[#29201c] leading-tight">${rec.title}</h1>
                         <span class="text-xs sm:text-sm text-[#7a695d]">${rec.bakeInfo}</span>
                     </div>
-
                     <div class="flex flex-wrap items-center gap-2">
                         ${!isStepsTab && partViewMode === 'list' ? `
                             <div class="flex items-center gap-1 bg-[#ede3d2] p-1 rounded-xl border border-[#d8c8b0]">
@@ -471,12 +538,8 @@
                     </span>
                     ${!isStepsTab ? `
                         <div class="flex items-center bg-[#ede3d2] p-1 rounded-xl border border-[#d8c8b0]">
-                            <button onclick="partViewMode='image'; renderMain();" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${partViewMode === 'image' ? 'bg-[#a83f39] text-white shadow' : 'text-[#4a382e] hover:bg-white/50'}">
-                                🖼️ Image
-                            </button>
-                            <button onclick="partViewMode='list'; renderMain();" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${partViewMode === 'list' ? 'bg-[#a83f39] text-white shadow' : 'text-[#4a382e] hover:bg-white/50'}">
-                                📝 Liste ingrédients
-                            </button>
+                            <button onclick="partViewMode='image'; renderMain();" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${partViewMode === 'image' ? 'bg-[#a83f39] text-white shadow' : 'text-[#4a382e] hover:bg-white/50'}">🖼️ Image</button>
+                            <button onclick="partViewMode='list'; renderMain();" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${partViewMode === 'list' ? 'bg-[#a83f39] text-white shadow' : 'text-[#4a382e] hover:bg-white/50'}">📝 Liste ingrédients</button>
                         </div>
                     ` : ''}
                 </div>
@@ -497,29 +560,22 @@
                                                 ${p.tabLabel}
                                             </button>
                                         `).join('')}
-                                        <button onclick="openAddPartPrompt('${rec.id}')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-[#5c7457] hover:bg-[#4c6148] text-white transition cursor-pointer">
-                                            + Planche / Étape
-                                        </button>
+                                        <button onclick="openAddPartPrompt('${rec.id}')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-[#5c7457] hover:bg-[#4c6148] text-white transition cursor-pointer">+ Planche / Étape</button>
                                         <button onclick="activePartIndex='steps'; renderMain();" class="w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition cursor-pointer bg-[#fbf7ef] text-[#29201c] border border-[#d8c8b0] hover:bg-[#efe4d2]">
                                             Étapes &amp; Mode Libre (${rec.steps.length})
                                         </button>
                                     </div>
-
                                     <div class="pt-3 border-t border-[#e0d2ba] space-y-2">
                                         <div class="text-[11px] font-bold uppercase tracking-wider text-[#665449]">Planche active</div>
                                         <label class="w-full inline-flex items-center justify-center px-3 py-2 rounded-lg bg-[#9e7640] hover:bg-[#866232] text-white text-xs font-semibold cursor-pointer">
                                             📷 Changer photo
                                             <input type="file" accept="image/*" onchange="replacePartImage(event, '${rec.id}', ${activePartIndex})" class="hidden">
                                         </label>
-                                        <button onclick="editPartCaption('${rec.id}', ${activePartIndex})" class="w-full px-3 py-2 rounded-lg bg-white hover:bg-[#faf6ef] border border-[#cbb89e] text-[#29201c] text-xs font-semibold cursor-pointer">
-                                            ✏️ Légende
-                                        </button>
+                                        <button onclick="editPartCaption('${rec.id}', ${activePartIndex})" class="w-full px-3 py-2 rounded-lg bg-white hover:bg-[#faf6ef] border border-[#cbb89e] text-[#29201c] text-xs font-semibold cursor-pointer">✏️ Légende</button>
                                     </div>
                                 </div>
                                 ${rec.parts.length > 1 ? `
-                                    <button onclick="deletePart('${rec.id}', ${activePartIndex})" class="w-full px-3 py-2 rounded-lg bg-[#a83f39]/10 hover:bg-[#a83f39] text-[#a83f39] hover:text-white text-xs font-bold transition cursor-pointer">
-                                        🗑️ Supprimer la planche
-                                    </button>
+                                    <button onclick="deletePart('${rec.id}', ${activePartIndex})" class="w-full px-3 py-2 rounded-lg bg-[#a83f39]/10 hover:bg-[#a83f39] text-[#a83f39] hover:text-white text-xs font-bold transition cursor-pointer">🗑️ Supprimer la planche</button>
                                 ` : ''}
                             </aside>
                         </div>
@@ -527,17 +583,13 @@
                         <div class="bg-[#fbf7ef] rounded-2xl border border-[#d8c8b0] shadow-lg p-5 sm:p-8 max-w-3xl">
                             <div class="flex items-center justify-between border-b border-[#e3d7c3] pb-3 mb-4">
                                 <h2 class="font-display text-2xl font-bold text-[#29201c]">${part.tabLabel} — Moule Ø ${selectedDiameter} cm</h2>
-                                <button onclick="partViewMode='image'; renderMain();" class="text-xs font-bold text-[#a83f39] hover:underline cursor-pointer">
-                                    ← Revenir à l'image
-                                </button>
+                                <button onclick="partViewMode='image'; renderMain();" class="text-xs font-bold text-[#a83f39] hover:underline cursor-pointer">← Revenir à l'image</button>
                             </div>
                             <ul class="space-y-3">
                                 ${part.items.map(item => `
                                     <li class="flex items-start gap-3 text-base sm:text-lg border-b border-dashed border-[#ece2d0] pb-2">
                                         <input type="checkbox" class="ing-check w-5 h-5 mt-0.5 accent-[#a83f39] cursor-pointer">
-                                        <span>
-                                            <strong class="text-[#a83f39]">${fmtQty(item.qty)} ${item.unit}</strong> ${item.label}
-                                        </span>
+                                        <span><strong class="text-[#a83f39]">${fmtQty(item.qty)} ${item.unit}</strong> ${item.label}</span>
                                     </li>
                                 `).join('')}
                             </ul>
@@ -556,59 +608,43 @@
                                         <span class="w-7 h-7 rounded-full bg-[#3b211b] text-white font-display font-bold flex items-center justify-center shrink-0">${i + 1}</span>
                                         <p class="text-base leading-relaxed flex-1">${s}</p>
                                         <div class="flex items-center gap-1 shrink-0">
-                                            <button onclick="editStep('${rec.id}', ${i})" class="px-2 py-1 rounded bg-[#ede3d2] hover:bg-[#e0d2ba] text-xs font-semibold cursor-pointer" title="Modifier">✏️</button>
-                                            <button onclick="deleteStep('${rec.id}', ${i})" class="px-2 py-1 rounded bg-[#a83f39]/10 hover:bg-[#a83f39] text-[#a83f39] hover:text-white text-xs font-bold cursor-pointer" title="Supprimer">✕</button>
+                                            <button onclick="editStep('${rec.id}', ${i})" class="px-2 py-1 rounded bg-[#ede3d2] text-xs cursor-pointer">✏️</button>
+                                            <button onclick="deleteStep('${rec.id}', ${i})" class="px-2 py-1 rounded bg-[#a83f39]/10 text-[#a83f39] text-xs font-bold cursor-pointer">✕</button>
                                         </div>
                                     </div>
                                 `).join('')}
                             </div>
-
                             <div class="pt-4 border-t border-[#e3d7c3]">
                                 <div class="flex items-center justify-between mb-2">
                                     <label for="freeModeArea" class="font-display text-lg font-bold text-[#9e7640]">Mode Libre</label>
                                     <button onclick="saveFreeMode('${rec.id}')" class="px-3 py-1.5 rounded-lg bg-[#5c7457] text-white text-xs font-bold cursor-pointer">Enregistrer</button>
                                 </div>
-                                <textarea id="freeModeArea" rows="5" class="w-full p-3 rounded-xl border border-[#cbb89e] bg-white text-sm leading-relaxed">${rec.freeNotes || ''}</textarea>
+                                <textarea id="freeModeArea" rows="5" placeholder="Écris librement tes astuces, temps de repos..." class="w-full p-3 rounded-xl border border-[#cbb89e] bg-white text-sm">${rec.freeNotes || ''}</textarea>
                             </div>
                         </div>
-
                         <div class="lg:col-span-3 bg-[#fbf7ef] rounded-2xl border border-[#d8c8b0] shadow-lg p-5 h-fit">
                             <h3 class="font-display text-xl font-bold text-[#9e7640] mb-3">Notes d'essais</h3>
                             <div class="space-y-2 mb-4">
-                                ${(rec.notes || []).map(n => `
-                                    <p class="text-sm border-l-2 border-[#a83f39] pl-2.5 text-[#4a382e]">
-                                        <strong>${n.date} :</strong> ${n.text}
-                                    </p>
-                                `).join('')}
+                                ${(rec.notes || []).map(n => `<p class="text-sm border-l-2 border-[#a83f39] pl-2.5 text-[#4a382e]"><strong>${n.date} :</strong> ${n.text}</p>`).join('')}
                             </div>
                             <div class="flex gap-2">
                                 <input type="text" id="quickNoteInput" placeholder="Ajouter une note..." class="flex-1 px-3 py-2 rounded-lg border border-[#cbb89e] bg-white text-sm">
                                 <button onclick="addNote('${rec.id}')" class="px-3 py-2 rounded-lg bg-[#9e7640] text-white text-xs font-bold cursor-pointer">Noter</button>
                             </div>
                         </div>
-
                         <aside class="lg:col-span-3 flex flex-col gap-1.5 bg-[#f3eadb] rounded-2xl p-3 border border-[#e0d2ba] h-fit">
                             <div class="text-[11px] font-bold uppercase tracking-wider text-[#665449] mb-1">Préparations</div>
                             ${rec.parts.map((p, idx) => `
-                                <button onclick="activePartIndex=${idx}; partViewMode='image'; renderMain();" class="w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition cursor-pointer bg-[#fbf7ef] text-[#29201c] border border-[#d8c8b0] hover:bg-[#efe4d2]">
-                                    ${p.tabLabel}
-                                </button>
+                                <button onclick="activePartIndex=${idx}; partViewMode='image'; renderMain();" class="w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition cursor-pointer bg-[#fbf7ef] text-[#29201c] border border-[#d8c8b0] hover:bg-[#efe4d2]">${p.tabLabel}</button>
                             `).join('')}
-                            <button onclick="openAddPartPrompt('${rec.id}')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-[#5c7457] hover:bg-[#4c6148] text-white transition cursor-pointer">
-                                + Planche / Étape
-                            </button>
-                            <button onclick="activePartIndex='steps'; renderMain();" class="w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-bold transition cursor-pointer bg-[#9e7640] text-white shadow">
-                                Étapes &amp; Mode Libre (${rec.steps.length})
-                            </button>
+                            <button onclick="openAddPartPrompt('${rec.id}')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-[#5c7457] text-white transition cursor-pointer">+ Planche / Étape</button>
+                            <button onclick="activePartIndex='steps'; renderMain();" class="w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-bold bg-[#9e7640] text-white shadow cursor-pointer">Étapes &amp; Mode Libre (${rec.steps.length})</button>
                         </aside>
                     </div>
                 `}
             `;
         }
 
-        // =========================================================================
-        // 6. VUE AJOUTER UNE RECETTE
-        // =========================================================================
         function renderAddView() {
             return `
                 <div class="max-w-2xl mx-auto bg-[#fbf7ef] rounded-2xl border border-[#d8c8b0] shadow-lg p-6">
@@ -629,12 +665,12 @@
                             </div>
                         </div>
                         <div>
-                            <label class="block font-bold mb-1">Ingrédients (1 par ligne : Quantité Unité Nom) *</label>
-                            <textarea id="addIngredients" rows="5" class="w-full p-3 rounded-lg border border-[#cbb89e] bg-white font-mono text-xs"></textarea>
+                            <label class="block font-bold mb-1">Ingrédients (1 par ligne : Quantité Unité Nom)</label>
+                            <textarea id="addIngredients" rows="5" placeholder="250 g Farine&#10;125 g Beurre&#10;1 Œuf" class="w-full p-3 rounded-lg border border-[#cbb89e] bg-white font-mono text-xs"></textarea>
                         </div>
                         <div>
-                            <label class="block font-bold mb-1">Étapes (1 par ligne) *</label>
-                            <textarea id="addSteps" rows="4" class="w-full p-3 rounded-lg border border-[#cbb89e] bg-white"></textarea>
+                            <label class="block font-bold mb-1">Étapes (1 par ligne)</label>
+                            <textarea id="addSteps" rows="4" placeholder="Mélanger les ingrédients.&#10;Cuire au four." class="w-full p-3 rounded-lg border border-[#cbb89e] bg-white"></textarea>
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Image planche ingrédients (optionnel)</label>
@@ -649,174 +685,28 @@
         }
 
         // =========================================================================
-        // 7. ACTIONS UTILISATEUR
+        // 4. ACTIONS UTILISATEUR
         // =========================================================================
-        function replaceHeroImage(ev, recId) {
-            const file = ev.target.files[0];
-            if (!file) return;
-            const r = new FileReader();
-            r.onload = (e) => {
-                const rec = recipes.find(x => x.id === recId);
-                if (rec) {
-                    rec.heroPhoto = e.target.result;
-                    rec.heroPos = { x: 50, y: 50, zoom: 1 };
-                    persistRecipes();
-                    renderMain();
-                    notify('Image du sommaire mise à jour !');
-                }
-            };
-            r.readAsDataURL(file);
-        }
-
-        function toggleHeroCropPanel(recId) {
-            const panel = document.getElementById(`cropPanel-${recId}`);
-            if (panel) panel.classList.toggle('hidden');
-        }
-
-        function updateHeroCrop(recId, axis, val) {
-            const rec = recipes.find(x => x.id === recId);
-            if (!rec) return;
-            rec.heroPos = rec.heroPos || { x: 50, y: 50, zoom: 1 };
-            rec.heroPos[axis] = parseFloat(val);
-            persistRecipes();
-            const card = document.getElementById(`cropPanel-${recId}`)?.closest('.bg-\\[\\#fbf7ef\\]');
-            const img = card?.querySelector('img');
-            if (img) {
-                img.style.objectPosition = `${rec.heroPos.x}% ${rec.heroPos.y}%`;
-                img.style.transform = `scale(${rec.heroPos.zoom})`;
-                img.style.transformOrigin = `${rec.heroPos.x}% ${rec.heroPos.y}%`;
-            }
-        }
-
-        function resetHeroCrop(recId) {
-            const rec = recipes.find(x => x.id === recId);
-            if (!rec) return;
-            rec.heroPos = { x: 50, y: 50, zoom: 1 };
-            persistRecipes();
-            renderMain();
-            const panel = document.getElementById(`cropPanel-${recId}`);
-            if (panel) panel.classList.remove('hidden');
-            notify('Cadrage réinitialisé');
-        }
-
-        function editRecipeMeta(recId) {
-            const rec = recipes.find(x => x.id === recId);
-            if (!rec) return;
-            const newTitle = prompt('Titre de la recette :', rec.title);
-            if (newTitle === null) return;
-            const newBake = prompt('Infos de cuisson :', rec.bakeInfo || '');
-            if (newBake === null) return;
-            const newSubtitle = prompt('Sous-titre / description courte :', rec.subtitle || '');
-            if (newSubtitle === null) return;
-
-            if (newTitle.trim()) rec.title = newTitle.trim();
-            rec.bakeInfo = newBake.trim();
-            rec.subtitle = newSubtitle.trim();
-            persistRecipes();
-            renderTopNav();
-            renderMain();
-            notify('Recette mise à jour !');
-        }
-
-        function editPartCaption(recId, partIdx) {
-            const rec = recipes.find(x => x.id === recId);
-            if (!rec || !rec.parts[partIdx]) return;
-            const newLabel = prompt('Nom de l’onglet :', rec.parts[partIdx].tabLabel);
-            if (newLabel === null) return;
-            const newCaption = prompt('Légende de la planche :', rec.parts[partIdx].caption);
-            if (newCaption === null) return;
-
-            if (newLabel.trim()) rec.parts[partIdx].tabLabel = newLabel.trim();
-            rec.parts[partIdx].caption = newCaption.trim();
-            persistRecipes();
-            renderMain();
-            notify('Légende mise à jour !');
-        }
-
-        function deletePart(recId, partIdx) {
-            const rec = recipes.find(x => x.id === recId);
-            if (!rec || rec.parts.length <= 1) return;
-            rec.parts.splice(partIdx, 1);
-            activePartIndex = Math.max(0, Math.min(activePartIndex, rec.parts.length - 1));
-            partViewMode = 'image';
-            persistRecipes();
-            renderMain();
-            notify('Planche supprimée !');
-        }
-
-        function replacePartImage(ev, recId, partIdx) {
-            const file = ev.target.files[0];
-            if (!file) return;
-            const r = new FileReader();
-            r.onload = (e) => {
-                const rec = recipes.find(x => x.id === recId);
-                if (rec && rec.parts[partIdx]) {
-                    rec.parts[partIdx].image = e.target.result;
-                    persistRecipes();
-                    renderMain();
-                    notify('Image mise à jour !');
-                }
-            };
-            r.readAsDataURL(file);
-        }
-
-        function addNote(recId) {
-            const inp = document.getElementById('quickNoteInput');
-            const val = inp.value.trim();
-            if (!val) return;
-            const rec = recipes.find(x => x.id === recId);
-            if (rec) {
-                rec.notes = rec.notes || [];
-                rec.notes.unshift({ date: new Date().toLocaleDateString('fr-FR'), text: val });
-                persistRecipes();
-                renderMain();
-                notify('Note ajoutée !');
-            }
-        }
-
-        function addStep(recId) {
-            const txt = prompt('Nouvelle étape de préparation :');
-            if (!txt || !txt.trim()) return;
-            const rec = recipes.find(x => x.id === recId);
-            if (rec) {
-                rec.steps.push(txt.trim());
-                persistRecipes();
-                renderMain();
-                notify('Étape ajoutée !');
-            }
-        }
-
-        function editStep(recId, stepIdx) {
-            const rec = recipes.find(x => x.id === recId);
-            if (!rec || !rec.steps[stepIdx]) return;
-            const updated = prompt('Modifier l’étape :', rec.steps[stepIdx]);
-            if (updated === null) return;
-            if (updated.trim()) {
-                rec.steps[stepIdx] = updated.trim();
-                persistRecipes();
-                renderMain();
-                notify('Étape modifiée !');
-            }
-        }
-
-        function deleteStep(recId, stepIdx) {
-            const rec = recipes.find(x => x.id === recId);
-            if (!rec || !rec.steps[stepIdx]) return;
-            rec.steps.splice(stepIdx, 1);
-            persistRecipes();
-            renderMain();
-            notify('Étape supprimée !');
-        }
-
-        function saveFreeMode(recId) {
-            const area = document.getElementById('freeModeArea');
-            if (!area) return;
-            const rec = recipes.find(x => x.id === recId);
-            if (rec) {
-                rec.freeNotes = area.value;
-                persistRecipes();
-                notify('Mode libre enregistré !');
-            }
+        function compressImageFile(file, maxWidth = 1100, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxWidth / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
         }
 
         function parseIngredientLines(rawText) {
@@ -827,13 +717,17 @@
                 .map(line => {
                     const match = line.match(/^(\d+(?:[.,]\d+)?)\s*([a-zA-Zéèêàç.]+)?\s+(.+)$/);
                     if (match) {
-                        return { qty: parseFloat(match[1].replace(',', '.')), unit: match[2] || '', label: match[3].trim() };
+                        return {
+                            qty: parseFloat(match[1].replace(',', '.')),
+                            unit: match[2] || '',
+                            label: match[3].trim()
+                        };
                     }
                     return { qty: '', unit: '', label: line };
                 });
         }
 
-        function saveNewRecipe() {
+        async function saveNewRecipe() {
             const title = (document.getElementById('addTitle')?.value || '').trim();
             if (!title) return notify('Ajoute un titre pour la recette.');
             const diameter = parseInt(document.getElementById('addDiameter')?.value, 10) || 22;
@@ -843,39 +737,143 @@
             const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now().toString().slice(-4);
             const file = document.getElementById('addBoardFile')?.files?.[0] || null;
 
-            const finalizeRecipe = (imageData) => {
-                recipes.push({
-                    id,
-                    title,
-                    subtitle: 'Recette personnalisée ajoutée depuis Mon Carnet',
-                    baseDiameter: diameter,
-                    bakeInfo,
-                    heroPhoto: imageData || DEFAULT_FLAN_HERO_SVG,
-                    heroFallback: DEFAULT_FLAN_HERO_SVG,
-                    heroPos: { x: 50, y: 50, zoom: 1 },
-                    parts: [{
-                        id: 'part-' + Date.now(),
-                        tabLabel: '1. Planche ingrédients',
-                        image: imageData || BOARD_PATE_SABLEE_SVG,
-                        caption: title + ' — planche visuelle',
-                        items
-                    }],
-                    steps: steps.length ? steps : ['Préparer et cuire selon tes notes.'],
-                    notes: []
-                });
-                persistRecipes();
-                renderTopNav();
-                openView('recipe', id);
-                notify('Recette enregistrée !');
-            };
-
+            let imageData = null;
             if (file) {
-                const reader = new FileReader();
-                reader.onload = (e) => finalizeRecipe(e.target.result);
-                reader.readAsDataURL(file);
-            } else {
-                finalizeRecipe(null);
+                try {
+                    imageData = await compressImageFile(file, 1100, 0.72);
+                } catch (e) {
+                    notify('Impossible de lire l’image');
+                }
             }
+
+            recipes.push({
+                id,
+                title,
+                subtitle: 'Recette personnalisée ajoutée depuis Mon Carnet',
+                baseDiameter: diameter,
+                bakeInfo,
+                heroPhoto: imageData || DEFAULT_FLAN_HERO_SVG,
+                heroFallback: DEFAULT_FLAN_HERO_SVG,
+                heroPos: { x: 50, y: 50, zoom: 1 },
+                parts: [{
+                    id: 'part-' + Date.now(),
+                    tabLabel: '1. Planche ingrédients',
+                    image: imageData || BOARD_PATE_SABLEE_SVG,
+                    caption: title + ' — planche visuelle',
+                    items
+                }],
+                steps: steps.length ? steps : ['Préparer et cuire selon tes notes.'],
+                notes: []
+            });
+            persistRecipes();
+            renderTopNav();
+            openView('recipe', id);
+            notify('Recette enregistrée et synchronisée !');
+        }
+
+        async function replaceHeroImage(ev, recId) {
+            const file = ev.target.files[0];
+            if (!file) return;
+            try {
+                const compressed = await compressImageFile(file, 900, 0.72);
+                const rec = recipes.find(x => x.id === recId);
+                if (rec) {
+                    rec.heroPhoto = compressed;
+                    rec.heroPos = { x: 50, y: 50, zoom: 1 };
+                    persistRecipes();
+                    renderMain();
+                    notify('Image du sommaire mise à jour !');
+                }
+            } catch (e) {
+                notify('Impossible de charger cette image.');
+            }
+        }
+
+        async function replacePartImage(ev, recId, partIdx) {
+            const file = ev.target.files[0];
+            if (!file) return;
+            try {
+                const compressed = await compressImageFile(file, 1200, 0.75);
+                const rec = recipes.find(x => x.id === recId);
+                if (rec && rec.parts[partIdx]) {
+                    rec.parts[partIdx].image = compressed;
+                    persistRecipes();
+                    renderMain();
+                    notify('Planche mise à jour !');
+                }
+            } catch (e) {
+                notify('Impossible de charger cette image.');
+            }
+        }
+
+        function openCropModal(recId) {
+            const rec = recipes.find(r => r.id === recId);
+            if (!rec) return;
+            croppingRecipeId = recId;
+            const pos = rec.heroPos || { x: 50, y: 50, zoom: 1 };
+            document.getElementById('cropPreviewImg').src = rec.heroPhoto;
+            document.getElementById('cropXInput').value = pos.x;
+            document.getElementById('cropYInput').value = pos.y;
+            document.getElementById('cropZoomInput').value = pos.zoom;
+            updateCropPreview();
+            const m = document.getElementById('cropModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeCropModal() {
+            const m = document.getElementById('cropModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function updateCropPreview() {
+            const x = document.getElementById('cropXInput').value;
+            const y = document.getElementById('cropYInput').value;
+            const z = document.getElementById('cropZoomInput').value;
+            document.getElementById('cropXVal').textContent = x;
+            document.getElementById('cropYVal').textContent = y;
+            document.getElementById('cropZoomVal').textContent = parseFloat(z).toFixed(2);
+            const img = document.getElementById('cropPreviewImg');
+            img.style.objectPosition = `${x}% ${y}%`;
+            img.style.transform = `scale(${z})`;
+        }
+
+        function resetCropValues() {
+            document.getElementById('cropXInput').value = 50;
+            document.getElementById('cropYInput').value = 50;
+            document.getElementById('cropZoomInput').value = 1;
+            updateCropPreview();
+        }
+
+        function saveCropValues() {
+            const rec = recipes.find(r => r.id === croppingRecipeId);
+            if (rec) {
+                rec.heroPos = {
+                    x: Number(document.getElementById('cropXInput').value),
+                    y: Number(document.getElementById('cropYInput').value),
+                    zoom: Number(document.getElementById('cropZoomInput').value)
+                };
+                persistRecipes();
+                renderMain();
+                notify('Cadrage enregistré !');
+            }
+            closeCropModal();
+        }
+
+        function editRecipeMeta(recId) {
+            const rec = recipes.find(x => x.id === recId);
+            if (!rec) return;
+            const newTitle = prompt('Titre de la recette :', rec.title);
+            if (newTitle === null) return;
+            const newBake = prompt('Infos de cuisson :', rec.bakeInfo || '');
+            if (newBake === null) return;
+            if (newTitle.trim()) rec.title = newTitle.trim();
+            rec.bakeInfo = newBake.trim();
+            persistRecipes();
+            renderTopNav();
+            renderMain();
+            notify('Recette mise à jour !');
         }
 
         function openAddPartPrompt(recId) {
@@ -897,63 +895,80 @@
             notify('Planche ajoutée !');
         }
 
-        function loadGithubConfig() {
-            try {
-                const raw = localStorage.getItem(GH_CONFIG_KEY);
-                if (raw) ghConfig = { ...ghConfig, ...JSON.parse(raw) };
-            } catch (e) {}
-            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
-            setVal('ghOwner', ghConfig.owner);
-            setVal('ghRepo', ghConfig.repo);
-            setVal('ghPath', ghConfig.path);
-            setVal('ghToken', ghConfig.token);
+        function editPartCaption(recId, partIdx) {
+            const rec = recipes.find(x => x.id === recId);
+            if (!rec || !rec.parts[partIdx]) return;
+            const newLabel = prompt('Nom de l’onglet :', rec.parts[partIdx].tabLabel);
+            if (newLabel === null) return;
+            const newCaption = prompt('Légende de la planche :', rec.parts[partIdx].caption);
+            if (newCaption === null) return;
+            if (newLabel.trim()) rec.parts[partIdx].tabLabel = newLabel.trim();
+            rec.parts[partIdx].caption = newCaption.trim();
+            persistRecipes();
+            renderMain();
+            notify('Légende mise à jour !');
         }
 
-        function saveGithubConfig() {
-            ghConfig = {
-                owner: (document.getElementById('ghOwner').value || '').trim(),
-                repo: (document.getElementById('ghRepo').value || '').trim(),
-                path: (document.getElementById('ghPath').value || 'mes-recettes.json').trim(),
-                token: (document.getElementById('ghToken').value || '').trim()
-            };
-            localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
-            notify('Configuration GitHub enregistrée localement');
+        function deletePart(recId, partIdx) {
+            const rec = recipes.find(x => x.id === recId);
+            if (!rec || rec.parts.length <= 1) return;
+            rec.parts.splice(partIdx, 1);
+            activePartIndex = Math.max(0, Math.min(activePartIndex, rec.parts.length - 1));
+            persistRecipes();
+            renderMain();
+            notify('Planche supprimée !');
         }
 
-        async function publishJsonToGithub() {
-            saveGithubConfig();
-            if (!ghConfig.owner || !ghConfig.repo || !ghConfig.token) {
-                return notify('Renseigne propriétaire, dépôt et token GitHub');
+        function addStep(recId) {
+            const txt = prompt('Nouvelle étape de préparation :');
+            if (!txt || !txt.trim()) return;
+            const rec = recipes.find(x => x.id === recId);
+            if (rec) {
+                rec.steps.push(txt.trim());
+                persistRecipes();
+                renderMain();
             }
-            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodeURIComponent(ghConfig.path)}`;
-            try {
-                let sha = null;
-                const getRes = await fetch(apiUrl, {
-                    headers: { Authorization: `Bearer ${ghConfig.token}`, Accept: 'application/vnd.github+json' }
-                });
-                if (getRes.ok) {
-                    const existing = await getRes.json();
-                    sha = existing.sha;
-                }
-                const jsonStr = JSON.stringify(recipes, null, 2);
-                const base64Content = btoa(unescape(encodeURIComponent(jsonStr)));
-                const putRes = await fetch(apiUrl, {
-                    method: 'PUT',
-                    headers: {
-                        Authorization: `Bearer ${ghConfig.token}`,
-                        Accept: 'application/vnd.github+json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        message: `Mise à jour ${ghConfig.path} depuis Mon Carnet`,
-                        content: base64Content,
-                        ...(sha ? { sha } : {})
-                    })
-                });
-                if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
-                notify('Publié sur GitHub !');
-            } catch (err) {
-                notify('Échec publication GitHub (vérifie le token et les droits)');
+        }
+
+        function editStep(recId, stepIdx) {
+            const rec = recipes.find(x => x.id === recId);
+            if (!rec || !rec.steps[stepIdx]) return;
+            const updated = prompt('Modifier l’étape :', rec.steps[stepIdx]);
+            if (updated !== null && updated.trim()) {
+                rec.steps[stepIdx] = updated.trim();
+                persistRecipes();
+                renderMain();
+            }
+        }
+
+        function deleteStep(recId, stepIdx) {
+            const rec = recipes.find(x => x.id === recId);
+            if (!rec || !rec.steps[stepIdx]) return;
+            rec.steps.splice(stepIdx, 1);
+            persistRecipes();
+            renderMain();
+        }
+
+        function saveFreeMode(recId) {
+            const area = document.getElementById('freeModeArea');
+            const rec = recipes.find(x => x.id === recId);
+            if (area && rec) {
+                rec.freeNotes = area.value;
+                persistRecipes();
+                notify('Mode libre enregistré !');
+            }
+        }
+
+        function addNote(recId) {
+            const inp = document.getElementById('quickNoteInput');
+            const val = (inp?.value || '').trim();
+            if (!val) return;
+            const rec = recipes.find(x => x.id === recId);
+            if (rec) {
+                rec.notes = rec.notes || [];
+                rec.notes.unshift({ date: new Date().toLocaleDateString('fr-FR'), text: val });
+                persistRecipes();
+                renderMain();
             }
         }
 
@@ -975,7 +990,6 @@
             const m = document.getElementById('toolsModal');
             m.classList.toggle('hidden');
             m.classList.toggle('flex');
-            if (!m.classList.contains('hidden')) loadGithubConfig();
         }
 
         function downloadBookBackup() {
@@ -1012,6 +1026,7 @@
         function resetToDefaults() {
             localStorage.removeItem(DATA_KEY);
             recipes = JSON.parse(JSON.stringify(INITIAL_RECIPES));
+            persistRecipes();
             toggleToolsModal();
             openView('home');
             notify('Carnet réinitialisé');
@@ -1019,6 +1034,7 @@
 
         function notify(msg) {
             const el = document.getElementById('toastMsg');
+            if (!el) return;
             el.textContent = msg;
             el.classList.remove('opacity-0');
             setTimeout(() => el.classList.add('opacity-0'), 2400);
